@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>alldashboards · Navigator</title>
+<style>
+  :root {
+    --face:#c0c0c0; --hi:#ffffff; --lite:#dfdfdf; --shadow:#808080; --dark:#000000;
+    --navy:#000080; --navy2:#1084d0; --teal:#99cccc; --teal2:#8bbfbf; --tealtab:#669999;
+    --link:#0000cc; --visited:#551a8b; --red:#cc0000;
+    --ui:Tahoma,"MS Sans Serif","Microsoft Sans Serif",Arial,sans-serif;
+    --page:Arial,Helvetica,sans-serif;
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body { font-family:var(--ui); font-size:11px; background:#008080; color:#000; overflow:hidden; }
+  button, input, select { font-family:var(--ui); font-size:11px; }
+  .hidden { display:none !important; }
+
+  /* ── bordes 3D Win9x ── */
+  .raised { border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); box-shadow:inset -1px -1px 0 var(--shadow), inset 1px 1px 0 var(--lite); }
+  .sunken { border:1px solid; border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); box-shadow:inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--lite); }
+  .w-btn { background:var(--face); min-width:75px; height:23px; padding:0 8px; cursor:pointer;
+    border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); box-shadow:inset -1px -1px 0 var(--shadow), inset 1px 1px 0 var(--lite); }
+  .w-btn:active:not(:disabled) { border-color:var(--dark) var(--hi) var(--hi) var(--dark); box-shadow:inset 1px 1px 0 var(--shadow); padding-top:2px; padding-left:10px; }
+  .w-btn:disabled { color:var(--shadow); text-shadow:1px 1px 0 var(--hi); cursor:default; }
+  .w-btn.default { outline:1px solid #000; outline-offset:-1px; }
+  .w-btn:focus-visible { outline:1px dotted #000; outline-offset:-5px; }
+  input.w-in, select.w-in { height:21px; padding:1px 3px; background:#fff; border:1px solid; border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); box-shadow:inset 1px 1px 0 var(--dark); outline:none; }
+
+  /* ── barra de título ── */
+  .titlebar { height:18px; display:flex; align-items:center; gap:4px; padding:0 2px 0 3px; color:#fff; font-weight:bold;
+    background:linear-gradient(90deg, var(--navy), var(--navy2)); user-select:none; }
+  .titlebar .t-ic { width:14px; height:14px; flex-shrink:0; }
+  .titlebar .t-tx { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tb-btns { display:flex; gap:0; }
+  .tb-btns button { width:16px; height:14px; background:var(--face); font-size:9px; line-height:1; font-weight:bold; padding:0; cursor:pointer;
+    border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); box-shadow:inset -1px -1px 0 var(--shadow); display:flex; align-items:center; justify-content:center; }
+  .tb-btns button + button:last-child { margin-left:2px; }
+
+  /* ══════════ PANTALLA DE ACCESO (Acceso telefónico) ══════════ */
+  #login-screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:12px; }
+  .dlg { background:var(--face); width:min(380px, 100%); padding:2px;
+    border:1px solid; border-color:var(--lite) var(--dark) var(--dark) var(--lite); box-shadow:inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--shadow), 2px 2px 8px rgba(0,0,0,.35); }
+  .dlg-body { padding:12px 12px 10px; }
+  .dlg-head { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+  .dlg-head svg { width:44px; height:36px; flex-shrink:0; }
+  .dlg-head b { font-size:13px; }
+  .frm { display:grid; grid-template-columns:110px 1fr; gap:7px 8px; align-items:center; }
+  .frm label { white-space:nowrap; }
+  .frm .w-in { width:100%; }
+  .frm .chk { grid-column:2; display:flex; align-items:center; gap:5px; }
+  .grp { border:1px solid; border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); padding:10px 8px 8px; margin-top:12px; position:relative; }
+  .grp > span { position:absolute; top:-7px; left:8px; background:var(--face); padding:0 3px; }
+  .dlg-foot { display:flex; justify-content:flex-end; gap:6px; margin-top:14px; }
+  .dlg-err { display:none; margin-top:10px; padding:6px 8px; background:#fff; border:1px solid var(--shadow); color:#000; gap:8px; align-items:flex-start; }
+  .dlg-err.show { display:flex; }
+  .dlg-err i { font-style:normal; font-weight:bold; color:#fff; background:var(--red); border-radius:50%; width:18px; height:18px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+
+  /* diálogo "Conectando" */
+  .dial-anim { display:flex; align-items:center; justify-content:center; gap:10px; margin:6px 0 14px; }
+  .dial-anim svg { width:40px; height:34px; }
+  .dial-dots { display:flex; gap:4px; }
+  .dial-dots span { width:6px; height:6px; background:var(--shadow); }
+  .dial-dots span.on { background:#00a000; }
+  .dial-st { min-height:16px; margin-bottom:8px; }
+  .dial-bar { height:16px; padding:2px; background:#fff; }
+  .dial-bar div { height:100%; width:0; background:repeating-linear-gradient(90deg, var(--navy) 0 9px, transparent 9px 11px); transition:width .25s linear; }
+  .dial-leds { display:flex; gap:10px; margin-top:10px; font-size:10px; color:#333; }
+  .dial-leds span { display:flex; align-items:center; gap:3px; }
+  .dial-leds b { width:7px; height:7px; border-radius:50%; background:#3a3a3a; border:1px solid #222; }
+  .dial-leds b.on { background:#2bff2b; box-shadow:0 0 4px #2bff2b; }
+
+  /* ══════════ VENTANA DEL NAVEGADOR ══════════ */
+  #app { position:fixed; inset:0; display:flex; flex-direction:column; background:var(--face); }
+  .menubar { display:flex; gap:0; padding:1px 2px; border-bottom:1px solid var(--shadow); box-shadow:0 1px 0 var(--hi); position:relative; z-index:60; }
+  .menu { position:relative; }
+  .menu > button { background:none; border:1px solid transparent; padding:2px 6px; font-size:12px; cursor:default; }
+  .menu > button u { text-decoration:underline; }
+  .menu.open > button { border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); }
+  .menu > button:hover { border-color:var(--hi) var(--shadow) var(--shadow) var(--hi); }
+  .dd { position:absolute; top:100%; left:0; min-width:200px; background:var(--face); padding:2px; display:none; z-index:80;
+    border:1px solid; border-color:var(--lite) var(--dark) var(--dark) var(--lite); box-shadow:inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--shadow), 2px 2px 3px rgba(0,0,0,.3); }
+  .menu.open .dd, .dd.open { display:block; }
+  .dd button, .dd a { display:flex; justify-content:space-between; gap:20px; width:100%; text-align:left; background:none; border:0; padding:3px 20px 3px 22px; font-size:11px; color:#000; text-decoration:none; cursor:default; white-space:nowrap; }
+  .dd button:hover:not(:disabled), .dd a:hover { background:var(--navy); color:#fff; }
+  .dd button:disabled { color:var(--shadow); text-shadow:1px 1px 0 var(--hi); }
+  .dd hr { border:0; border-top:1px solid var(--shadow); border-bottom:1px solid var(--hi); margin:3px 1px; }
+  .dd .kb { color:inherit; opacity:.8; }
+  .dd .dd-empty { padding:3px 22px; font-style:italic; color:var(--shadow); }
+
+  .bars { border-bottom:1px solid var(--shadow); }
+  .tbar { display:flex; align-items:stretch; border-top:1px solid var(--hi); border-bottom:1px solid var(--shadow); min-height:24px; }
+  .grip { width:12px; flex-shrink:0; cursor:pointer; display:flex; gap:1px; padding:3px 2px; }
+  .grip::before, .grip::after { content:""; flex:1; border-left:1px solid var(--hi); border-right:1px solid var(--shadow); }
+  .grip:hover::before, .grip:hover::after { border-left-color:#000080; }
+  .tbar.collapsed > :not(.grip) { display:none; }
+  .tbar.collapsed { min-height:8px; }
+  .tbar.collapsed .grip { width:60px; padding:1px 2px; flex-direction:column; }
+  .tbar.collapsed .grip::before, .tbar.collapsed .grip::after { border:0; border-top:1px solid var(--hi); border-bottom:1px solid var(--shadow); }
+
+  /* barra de navegación con íconos grandes */
+  .navbar .navbtns { flex:1; display:flex; align-items:center; gap:1px; padding:2px 4px; overflow-x:auto; scrollbar-width:none; }
+  .navbar .navbtns::-webkit-scrollbar { display:none; }
+  .nb { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:54px; height:44px; padding:2px 4px;
+    background:none; border:1px solid transparent; cursor:pointer; font-size:12px; flex-shrink:0; }
+  .nb svg { width:24px; height:24px; }
+  .nb:hover:not(:disabled) { border-color:var(--hi) var(--shadow) var(--shadow) var(--hi); }
+  .nb:active:not(:disabled) { border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); }
+  .nb:disabled { color:var(--shadow); text-shadow:1px 1px 0 var(--hi); cursor:default; }
+  .nb:disabled svg { filter:grayscale(1) opacity(.45); }
+  .throbber { width:46px; height:46px; margin:1px 2px; flex-shrink:0; background:#000033; position:relative; overflow:hidden; cursor:pointer; }
+  .throbber .lg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff;
+    font:bold 30px/1 Georgia,"Times New Roman",serif; text-shadow:2px 2px 0 #3333aa; }
+  .throbber .sky { position:absolute; inset:0; background:linear-gradient(#000033,#000066 60%,#1a1a8c); }
+  .throbber .star { position:absolute; width:3px; height:3px; background:#fff; border-radius:50%; opacity:0; }
+  .throbber.busy .star { animation:shoot 1s linear infinite; }
+  .throbber .star:nth-child(2){ top:8px; left:-4px; animation-delay:0s; }
+  .throbber .star:nth-child(3){ top:22px; left:-4px; animation-delay:.33s; }
+  .throbber .star:nth-child(4){ top:34px; left:-4px; animation-delay:.66s; }
+  @keyframes shoot { 0%{ transform:translate(0,0); opacity:1; box-shadow:-6px 0 0 -1px #99f; } 100%{ transform:translate(60px,-18px); opacity:0; } }
+
+  /* barra de ubicación */
+  .locbar .loc { flex:1; display:flex; align-items:center; gap:6px; padding:2px 6px; min-width:0; }
+  .tbtn { display:flex; align-items:center; gap:4px; background:none; border:1px solid transparent; padding:1px 4px; cursor:pointer; font-size:12px; white-space:nowrap; }
+  .tbtn:hover { border-color:var(--hi) var(--shadow) var(--shadow) var(--hi); }
+  .tbtn svg { width:18px; height:18px; }
+  .loc label { font-size:12px; white-space:nowrap; }
+  .loc-field { flex:1; min-width:80px; display:flex; height:21px; background:#fff; border:1px solid; border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); box-shadow:inset 1px 1px 0 var(--dark); }
+  .loc-field input { flex:1; min-width:0; border:0; outline:none; padding:0 4px; font-size:12px; background:transparent; }
+  .loc-field button { width:16px; background:var(--face); border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); font-size:8px; cursor:pointer; }
+  .bm-wrap { position:relative; }
+
+  /* barra personal */
+  .persbar .pers { flex:1; display:flex; align-items:center; gap:2px; padding:1px 4px; overflow-x:auto; scrollbar-width:none; }
+  .persbar .pers::-webkit-scrollbar { display:none; }
+  .pers a, .pers button { display:flex; align-items:center; gap:4px; padding:1px 4px; font-size:12px; color:#000; text-decoration:none; border:1px solid transparent; white-space:nowrap; background:none; cursor:pointer; flex-shrink:0; }
+  .pers a:hover, .pers button:hover { border-color:var(--hi) var(--shadow) var(--shadow) var(--hi); }
+  .pers .pg { width:14px; height:16px; flex-shrink:0; }
+  .pers .pers-empty { color:var(--shadow); font-style:italic; padding:1px 4px; }
+
+  /* ── área de la página ── */
+  .viewport { flex:1; min-height:0; margin:0 2px; background:#fff; overflow:auto; position:relative; }
+  .viewport::-webkit-scrollbar { width:16px; height:16px; }
+  .viewport::-webkit-scrollbar-track { background:repeating-conic-gradient(var(--face) 0 25%, #fff 0 50%) 0 0/2px 2px; }
+  .viewport::-webkit-scrollbar-thumb { background:var(--face); border:1px solid; border-color:var(--lite) var(--dark) var(--dark) var(--lite); box-shadow:inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--shadow); }
+  .viewport::-webkit-scrollbar-button:single-button { background:var(--face); height:16px; width:16px; border:1px solid; border-color:var(--lite) var(--dark) var(--dark) var(--lite); }
+  .page { font-family:var(--page); font-size:15px; color:#000; padding:8px 10px 24px; min-width:320px; }
+  .page a { color:var(--link); }
+  .page a:hover { color:#cc0000; }
+
+  /* encabezado Netcenter */
+  .nc-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+  .nc-brand { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .nc-logo { width:46px; height:46px; background:#000033; color:#fff; display:flex; align-items:center; justify-content:center; font:bold 32px/1 Georgia,"Times New Roman",serif; text-shadow:2px 2px 0 #3333aa; }
+  .nc-name { line-height:1.05; }
+  .nc-name span { display:block; font-size:19px; }
+  .nc-name b { display:block; font-size:25px; }
+  .nc-right { flex:1; min-width:0; }
+  .nc-nav { background:#66cc99; background:var(--teal); padding:2px 8px; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 2px; font-size:15px; }
+  .nc-nav a, .nc-nav span { white-space:nowrap; }
+  .nc-nav .sep { color:#333; padding:0 6px; }
+  .nc-nav .hot { color:var(--red); }
+  .nc-date { color:#990033; font-size:15px; padding:3px 8px 0; }
+  .nc-rule { border:0; border-top:1px solid #999; margin:4px 0 8px; }
+  .youare { font-size:15px; margin-bottom:2px; }
+  .youare a { color:var(--visited); }
+  .titlerow { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .titlerow h1 { font-size:29px; font-weight:normal; font-family:var(--page); }
+  .quick { display:flex; gap:18px; flex-wrap:wrap; }
+  .quick a { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:15px; cursor:pointer; }
+  .quick svg { width:30px; height:28px; }
+
+  /* columnas de canales */
+  .cols { display:grid; grid-template-columns:minmax(170px, 23%) minmax(0, 1fr) minmax(170px, 23%); gap:8px; align-items:start; }
+  .chan { border:1px solid #b9d9d9; margin-bottom:8px; background:#fff; }
+  .chan-h { background:var(--teal); display:flex; align-items:center; gap:6px; padding:3px 4px 3px 6px; font-weight:bold; font-size:15px; min-height:24px; }
+  .chan-h .ct { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chan-h.bare { min-height:22px; }
+  .cbtns { display:flex; gap:2px; margin-left:auto; flex-shrink:0; }
+  .cbtns button { width:16px; height:14px; padding:0; background:var(--face); border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .cbtns svg { width:10px; height:9px; }
+  .chan-b { padding:8px; font-size:15px; line-height:1.3; }
+  .chan.min .chan-b { display:none; }
+  .chan-sub { background:#d8ecec; }
+  .chan-sub .chan-b { background:#fff; }
+
+  /* links dentro de un canal */
+  .lk { display:flex; gap:7px; align-items:flex-start; padding:5px 0; border-bottom:1px dotted #c9dede; position:relative; }
+  .lk:last-child { border-bottom:0; }
+  .lk-ic { font-size:20px; width:26px; text-align:center; flex-shrink:0; line-height:1.1; }
+  .lk-tx { min-width:0; flex:1; }
+  .lk-tx a { font-weight:bold; word-break:break-word; }
+  .lk-u { font-size:12px; color:#555; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lk-new { color:var(--red); font-size:12px; font-weight:bold; margin-right:3px; }
+  .lk-ctl { display:none; gap:1px; position:absolute; right:0; top:3px; background:#fff; padding-left:2px; }
+  .lk:hover .lk-ctl, .lk:focus-within .lk-ctl { display:flex; }
+  .lk-ctl button { width:18px; height:17px; padding:0; font-size:9px; background:var(--face); cursor:pointer; border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); }
+  .lk-ctl button:disabled { color:var(--shadow); }
+  .lk-sw { width:9px; height:9px; border:1px solid #333; display:inline-block; margin-right:4px; vertical-align:middle; }
+  .lk-empty { font-size:13px; color:#555; font-style:italic; }
+
+  /* búsqueda */
+  .srch { display:grid; grid-template-columns:1fr auto; gap:8px 14px; align-items:center; margin:8px 4px 10px; }
+  .srch .w-in { width:100%; max-width:260px; height:24px; font-size:14px; }
+  .srch-links { display:grid; grid-template-columns:repeat(3, auto); justify-content:start; gap:1px 26px; padding:0 4px; }
+  .srch-links a { white-space:nowrap; }
+  .cats { text-align:center; letter-spacing:.45em; font-size:12px; background:#ffffcc; margin:10px -8px -8px; padding:5px; color:#333; }
+
+  /* panel de control y calendario */
+  .tools { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px 14px; }
+  .tools a { cursor:pointer; }
+  .stats { margin-top:8px; font-size:13px; color:#333; }
+  .stats b { color:#000; }
+  .cal { width:100%; border-collapse:collapse; font-size:13px; text-align:center; }
+  .cal th { background:#d8ecec; font-weight:bold; padding:2px; }
+  .cal td { padding:3px 2px; border:1px solid #e0eeee; }
+  .cal td.today { background:#000080; color:#fff; font-weight:bold; }
+  .cal td.out { color:#bbb; }
+  .cal-h { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-weight:bold; }
+  .cal-h button { background:none; border:0; color:var(--link); cursor:pointer; font-size:14px; padding:0 6px; }
+  .foot { margin-top:16px; border-top:1px solid #999; padding-top:6px; font-size:12px; color:#555; text-align:center; }
+
+  /* barra de estado */
+  .statusbar { display:flex; gap:2px; padding:2px 2px 2px; height:24px; flex-shrink:0; }
+  .sb { display:flex; align-items:center; gap:4px; padding:0 4px; font-size:12px; border:1px solid; border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); }
+  .sb svg { width:16px; height:16px; }
+  .sb.text { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; display:block; line-height:18px; }
+  .sb.prog { width:110px; padding:2px; }
+  .sb.prog div { height:100%; width:0; background:var(--navy); transition:width .2s; }
+  .sb.comp { gap:6px; }
+  .sb .grip2 { width:8px; height:18px; border-left:1px solid var(--hi); border-right:1px solid var(--shadow); }
+
+  /* ── ventanas modales (Win9x) ── */
+  .overlay { position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; padding:12px; background:rgba(0,0,0,.08); }
+  .overlay.open { display:flex; }
+  .overlay .dlg { width:min(420px, 100%); max-height:94vh; overflow:auto; }
+  .field { margin-bottom:9px; display:flex; flex-direction:column; gap:3px; }
+  .field .w-in { width:100%; }
+  .emoji-row { display:flex; gap:8px; align-items:center; }
+  .emoji-prev { width:38px; height:38px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; flex-shrink:0; }
+  .emoji-grid { display:none; grid-template-columns:repeat(10, 1fr); background:#fff; padding:3px; margin-top:5px; }
+  .emoji-grid.open { display:grid; }
+  .emoji-grid span { font-size:17px; text-align:center; padding:2px; cursor:pointer; }
+  .emoji-grid span:hover { background:var(--navy); }
+  .colors { display:flex; gap:5px; flex-wrap:wrap; }
+  .colors span { width:20px; height:20px; cursor:pointer; border:1px solid; border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); }
+  .colors span.sel { outline:2px solid #000; outline-offset:1px; }
+  .radios { display:flex; gap:16px; }
+  .radios label { display:flex; gap:4px; align-items:center; }
+  .err-line { color:var(--red); min-height:14px; margin-top:2px; }
+  .about { display:flex; gap:12px; align-items:flex-start; line-height:1.5; font-size:12px; }
+
+  @media (max-width: 860px) {
+    .cols { grid-template-columns:minmax(0, 1fr); }
+    .nc-head { flex-direction:column; }
+    .nc-right { width:100%; }
+    .page { font-size:14px; }
+    .throbber { display:none; }
+    .loc label, .tbtn .hide-sm { display:none; }
+    .sb.comp, .sb.prog { display:none; }
+    .srch-links { grid-template-columns:repeat(2, auto); }
+  }
+  @media print {
+    body { overflow:visible; background:#fff; }
+    #app { position:static; }
+    .titlebar, .menubar, .bars, .statusbar { display:none; }
+    .viewport { overflow:visible; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═════════ ÍCONOS (SVG reutilizables) ═════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe07f"/><stop offset="1" stop-color="#138a13"/></linearGradient>
+    <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#1f3fa8"/></linearGradient>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M2 12 11 4v5h10v6H11v5z" fill="url(#gGreen)" stroke="#063" stroke-width="1"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M22 12 13 4v5H3v6h10v5z" fill="url(#gGreen)" stroke="#063" stroke-width="1"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><rect x="3" y="4" width="15" height="17" fill="#fff" stroke="#333"/><path d="M6 8h9M6 11h9M6 14h6" stroke="#88a"/><path d="M20 3a7 7 0 1 1-9 1" fill="none" stroke="url(#gBlue)" stroke-width="3"/><path d="m8 1 4 4-5 2z" fill="#1f3fa8"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M2 12 12 3l10 9" fill="none" stroke="#7a1010" stroke-width="2.5"/><path d="M5 11v10h14V11l-7-6z" fill="#f2e2b0" stroke="#6b4a1a"/><rect x="10" y="14" width="4" height="7" fill="#7a4a1a"/><rect x="15" y="4" width="3" height="5" fill="#8a2a1a"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6" fill="#d8f0ff" stroke="#235" stroke-width="2"/><path d="m13.5 13.5 7 7" stroke="#8a5a1a" stroke-width="3.5" stroke-linecap="round"/><path d="M6 7a3 3 0 0 1 3-3" stroke="#fff" stroke-width="1.5" fill="none"/></symbol>
+    <symbol id="i-my" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" fill="#dfe7f7" stroke="#334"/><rect x="5" y="8" width="14" height="10" fill="#1f3fa8"/><text x="12" y="16" font-size="7" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">My</text><path d="M8 6 12 2l4 4" fill="none" stroke="#334"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="8" fill="#fff" stroke="#333"/><rect x="2" y="9" width="20" height="9" rx="1" fill="#b8b8b8" stroke="#333"/><rect x="6" y="15" width="12" height="7" fill="#fff" stroke="#333"/><circle cx="18" cy="12" r="1" fill="#0c0"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="#777" stroke-width="2.5"/><rect x="4" y="11" width="16" height="11" rx="1" fill="#e6b422" stroke="#7a5a00"/><circle cx="12" cy="16" r="1.8" fill="#5a3a00"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" fill="#2b3f8f" stroke="#112"/><rect x="7" y="3" width="10" height="7" fill="#ddd"/><rect x="13" y="4" width="2" height="5" fill="#2b3f8f"/><rect x="6" y="13" width="12" height="8" fill="#fff"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#d42020" stroke="#600"/><text x="12" y="15" font-size="6.5" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">STOP</text></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><rect x="4" y="5" width="15" height="16" fill="#fff" stroke="#333"/><path d="M8 2h8v10l-4-3-4 3z" fill="#2b5fd8" stroke="#123"/></symbol>
+    <symbol id="i-related" viewBox="0 0 24 24"><circle cx="11" cy="12" r="8" fill="#6ab0ff" stroke="#135"/><path d="M4 10h14M5 15h12M11 4c-4 5-4 11 0 16M11 4c4 5 4 11 0 16" stroke="#135" fill="none" stroke-width=".8"/><rect x="14" y="2" width="9" height="7" fill="#fff" stroke="#333"/></symbol>
+    <symbol id="i-page" viewBox="0 0 14 16"><path d="M1 1h8l4 4v10H1z" fill="#fff" stroke="#333"/><path d="M9 1v4h4" fill="#ddd" stroke="#333"/><path d="M3 8h7M3 10h7M3 12h5" stroke="#66a"/></symbol>
+    <symbol id="i-channels" viewBox="0 0 30 28"><rect x="3" y="7" width="20" height="16" fill="#fff" stroke="#333"/><path d="M6 11h14M6 14h14M6 17h10" stroke="#669"/><circle cx="22" cy="8" r="6" fill="#ffd400" stroke="#7a5a00"/><path d="M22 4v8M18 8h8" stroke="#7a3a00" stroke-width="2"/></symbol>
+    <symbol id="i-prefs" viewBox="0 0 30 28"><rect x="3" y="3" width="22" height="20" fill="#fff" stroke="#333"/><rect x="3" y="3" width="22" height="4" fill="#1f3fa8"/><path d="M7 11h6M7 15h6M7 19h6" stroke="#333"/><rect x="16" y="10" width="6" height="3" fill="#ccc" stroke="#333"/><rect x="16" y="14" width="6" height="3" fill="#ccc" stroke="#333"/><path d="m19 21 6 5" stroke="#8a5a1a" stroke-width="2.5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 30 28"><circle cx="15" cy="14" r="11" fill="#fff" stroke="#1f3fa8" stroke-width="2.5"/><text x="15" y="20" font-size="16" font-family="Georgia" font-weight="bold" fill="#1f3fa8" text-anchor="middle">?</text></symbol>
+    <symbol id="i-signout" viewBox="0 0 30 28"><rect x="3" y="3" width="13" height="22" fill="#c9b27a" stroke="#4a3a10"/><path d="M14 14h13" stroke="#1f3fa8" stroke-width="4"/><path d="m22 7 7 7-7 7z" fill="#1f3fa8"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 10 9"><rect x=".5" y=".5" width="9" height="8" fill="#fff" stroke="#000"/><path d="M2 6.5 6 2.5l1 1-4 4H2z" fill="#000"/></symbol>
+    <symbol id="i-min" viewBox="0 0 10 9"><rect x="1" y="1" width="8" height="7" fill="none" stroke="#000"/><path d="M2 3h6" stroke="#000" stroke-width="2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 10 9"><path d="m2 1.5 6 6M8 1.5l-6 6" stroke="#000" stroke-width="1.8"/></symbol>
+    <symbol id="i-pcs" viewBox="0 0 44 36"><rect x="1" y="6" width="17" height="13" fill="#c0c0c0" stroke="#000"/><rect x="3" y="8" width="13" height="9" fill="#008080"/><rect x="5" y="20" width="9" height="3" fill="#999" stroke="#000"/><rect x="26" y="6" width="17" height="13" fill="#c0c0c0" stroke="#000"/><rect x="28" y="8" width="13" height="9" fill="#008080"/><rect x="30" y="20" width="9" height="3" fill="#999" stroke="#000"/><path d="M10 26c0 6 24 6 24 0" fill="none" stroke="#000" stroke-dasharray="2 2"/><path d="M14 2c4-2 12-2 16 0" stroke="#d00" fill="none"/></symbol>
+    <symbol id="i-padlock-sm" viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0" fill="none" stroke="#666" stroke-width="1.6"/><rect x="3" y="7" width="10" height="8" fill="#c8a020" stroke="#5a4000"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 16 16"><path d="M1 8h4M11 8h4" stroke="#333" stroke-width="2"/><rect x="5" y="4" width="6" height="8" fill="#2b5fd8" stroke="#123"/></symbol>
+  </defs>
+</svg>
+
+<!-- ═════════ PANTALLA 1 · ACCESO TELEFÓNICO A REDES ═════════ -->
+<div id="login-screen">
+  <div class="dlg" id="dlg-login" role="dialog" aria-labelledby="dlg-login-t">
+    <div class="titlebar"><svg class="t-ic"><use href="#i-plug"/></svg><span class="t-tx" id="dlg-login-t">Conectar a</span><div class="tb-btns"><button type="button" title="Ayuda">?</button><button type="button" title="Cerrar" onclick="resetLogin()">✕</button></div></div>
+    <div class="dlg-body">
+      <div class="dlg-head"><svg><use href="#i-pcs"/></svg><b>alldashboards · Proveedor de Internet</b></div>
+      <div class="frm">
+        <label for="login-user"><u>U</u>suario:</label>
+        <input class="w-in" type="text" id="login-user" autocomplete="username" />
+        <label for="login-pass"><u>C</u>ontraseña:</label>
+        <input class="w-in" type="password" id="login-pass" autocomplete="current-password" />
+        <label class="chk"><input type="checkbox" id="opt-sound" checked /> Sonido del módem</label>
+      </div>
+      <div class="grp"><span>Conexión</span>
+        <div class="frm">
+          <label>Número de teléfono:</label><input class="w-in" type="text" value="0610-555-2026" readonly />
+          <label>Marcar desde:</label>
+          <select class="w-in" disabled><option>Ubicación predeterminada</option></select>
+        </div>
+      </div>
+      <div class="dlg-err" id="login-error" role="alert"><i>✕</i><div><b>Error 691:</b> Acceso denegado porque el nombre de usuario o la contraseña no son válidos en el dominio.</div></div>
+      <div class="dlg-foot">
+        <button class="w-btn default" type="button" onclick="doLogin()">Conectar</button>
+        <button class="w-btn" type="button" disabled>Propiedades</button>
+        <button class="w-btn" type="button" onclick="resetLogin()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dlg hidden" id="dlg-dial" role="dialog" aria-labelledby="dlg-dial-t">
+    <div class="titlebar"><svg class="t-ic"><use href="#i-plug"/></svg><span class="t-tx" id="dlg-dial-t">Conectando a alldashboards...</span></div>
+    <div class="dlg-body">
+      <div class="dial-anim"><svg><use href="#i-pcs"/></svg><div class="dial-dots" id="dial-dots"><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="dial-st"><b>Estado:</b> <span id="dial-status">Inicializando módem...</span></div>
+      <div class="dial-bar sunken"><div id="dial-progress"></div></div>
+      <div class="dial-leds"><span><b id="led-hs" class="on"></b>HS</span><span><b id="led-oh"></b>OH</span><span><b id="led-cd"></b>CD</span><span><b id="led-rd"></b>RD</span><span><b id="led-sd"></b>SD</span><span><b id="led-mr" class="on"></b>MR</span></div>
+      <div class="dlg-foot">
+        <button class="w-btn" type="button" onclick="finishDial(true)" title="Saltar el sonido y entrar">Omitir</button>
+        <button class="w-btn" type="button" onclick="cancelDial()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════ PANTALLA 2 · EL NAVEGADOR ═════════ -->
+<div id="app" class="hidden">
+  <div class="titlebar">
+    <svg class="t-ic" viewBox="0 0 14 14"><rect width="14" height="14" fill="#000033"/><text x="7" y="11.5" font-size="12" font-family="Georgia" font-weight="bold" fill="#fff" text-anchor="middle">A</text></svg>
+    <span class="t-tx" id="win-title">Mi alldashboards - usuario - Navigator</span>
+    <div class="tb-btns"><button type="button" title="Minimizar">_</button><button type="button" title="Maximizar">□</button><button type="button" title="Cerrar (desconectar)" onclick="doLogout()">✕</button></div>
+  </div>
+
+  <!-- MENÚ -->
+  <nav class="menubar" id="menubar">
+    <div class="menu"><button type="button"><u>A</u>rchivo</button>
+      <div class="dd">
+        <button type="button" onclick="openLinkModal()">Nuevo link... <span class="kb">Ctrl+N</span></button>
+        <button type="button" onclick="pickImport()">Importar links (JSON)...</button>
+        <button type="button" onclick="exportLinks()">Guardar links como... <span class="kb">Ctrl+S</span></button>
+        <hr>
+        <button type="button" onclick="window.print()">Imprimir... <span class="kb">Ctrl+P</span></button>
+        <hr>
+        <button type="button" onclick="doLogout()">Desconectar y salir</button>
+      </div>
+    </div>
+    <div class="menu"><button type="button"><u>E</u>dición</button>
+      <div class="dd">
+        <button type="button" onclick="openLinkModal(null,'left')">Agregar link a la izquierda</button>
+        <button type="button" onclick="openLinkModal(null,'right')">Agregar link a la derecha</button>
+        <hr>
+        <button type="button" onclick="focusSearch()">Buscar en la Web <span class="kb">Ctrl+F</span></button>
+      </div>
+    </div>
+    <div class="menu"><button type="button"><u>V</u>er</button>
+      <div class="dd">
+        <button type="button" onclick="toggleBar('navbar')">Barra de navegación</button>
+        <button type="button" onclick="toggleBar('locbar')">Barra de ubicación</button>
+        <button type="button" onclick="toggleBar('persbar')">Barra personal</button>
+        <hr>
+        <button type="button" onclick="reloadPage()">Recargar <span class="kb">Ctrl+R</span></button>
+        <button type="button" onclick="expandAll()">Expandir todos los canales</button>
+      </div>
+    </div>
+    <div class="menu"><button type="button"><u>I</u>r</button>
+      <div class="dd">
+        <button type="button" onclick="history.back()">Atrás</button>
+        <button type="button" onclick="history.forward()">Adelante</button>
+        <button type="button" onclick="goHome()">Inicio</button>
+      </div>
+    </div>
+    <div class="menu"><button type="button"><u>C</u>ommunicator</button>
+      <div class="dd" id="dd-comm"></div>
+    </div>
+    <div class="menu"><button type="button">Ay<u>u</u>da</button>
+      <div class="dd">
+        <button type="button" onclick="openOverlay('about-modal')">Acerca de alldashboards Navigator</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="bars">
+    <!-- BARRA DE NAVEGACIÓN -->
+    <div class="tbar navbar" id="navbar">
+      <div class="grip" onclick="toggleBar('navbar')" title="Ocultar/mostrar barra"></div>
+      <div class="navbtns">
+        <button class="nb" type="button" onclick="history.back()" title="Atrás"><svg><use href="#i-back"/></svg>Atrás</button>
+        <button class="nb" type="button" disabled title="Adelante"><svg><use href="#i-fwd"/></svg>Adelante</button>
+        <button class="nb" type="button" onclick="reloadPage()" title="Recargar"><svg><use href="#i-reload"/></svg>Recargar</button>
+        <button class="nb" type="button" onclick="goHome()" title="Inicio"><svg><use href="#i-home"/></svg>Inicio</button>
+        <button class="nb" type="button" onclick="focusSearch()" title="Buscar en la Web"><svg><use href="#i-search"/></svg>Buscar</button>
+        <button class="nb" type="button" onclick="openLinkModal()" title="Agregar un link"><svg><use href="#i-my"/></svg>Agregar</button>
+        <button class="nb" type="button" onclick="window.print()" title="Imprimir"><svg><use href="#i-print"/></svg>Imprimir</button>
+        <button class="nb" type="button" onclick="openOverlay('sec-modal')" title="Información de seguridad"><svg><use href="#i-lock"/></svg>Seguridad</button>
+        <button class="nb" type="button" onclick="exportLinks()" title="Guardar links (JSON)"><svg><use href="#i-disk"/></svg>Guardar</button>
+        <button class="nb" type="button" id="btn-stop" onclick="stopLoading()" disabled title="Detener"><svg><use href="#i-stop"/></svg>Detener</button>
+      </div>
+      <div class="throbber" id="throbber" onclick="goHome()" title="Ir al inicio"><div class="sky"></div><span class="star"></span><span class="star"></span><span class="star"></span><div class="lg">A</div></div>
+    </div>
+
+    <!-- BARRA DE UBICACIÓN -->
+    <div class="tbar locbar" id="locbar">
+      <div class="grip" onclick="toggleBar('locbar')" title="Ocultar/mostrar barra"></div>
+      <div class="loc">
+        <div class="bm-wrap">
+          <button class="tbtn" type="button" id="bm-btn" onclick="toggleBookmarks(event)"><svg><use href="#i-bookmark"/></svg><span class="hide-sm">Marcadores</span> ▾</button>
+          <div class="dd" id="bm-dd"></div>
+        </div>
+        <label for="loc-input">Dirección:</label>
+        <div class="loc-field"><input id="loc-input" type="text" spellcheck="false" /><button type="button" title="Ir" onclick="goLocation()">▼</button></div>
+        <button class="tbtn" type="button" onclick="addFromLocation()" title="Guardar la dirección escrita como link"><svg><use href="#i-related"/></svg><span class="hide-sm">Guardar dirección</span></button>
+      </div>
+    </div>
+
+    <!-- BARRA PERSONAL -->
+    <div class="tbar persbar" id="persbar">
+      <div class="grip" onclick="toggleBar('persbar')" title="Ocultar/mostrar barra"></div>
+      <div class="pers" id="pers"></div>
+    </div>
+  </div>
+
+  <!-- PÁGINA -->
+  <div class="viewport sunken" id="viewport">
+    <div class="page" id="page">
+      <div class="nc-head">
+        <div class="nc-brand"><div class="nc-logo">A</div><div class="nc-name"><span>alldashboards</span><b>Netcentro</b></div></div>
+        <div class="nc-right">
+          <div class="nc-nav">
+            <a href="#" onclick="focusSearch();return false;">Buscar</a><span class="sep">|</span>
+            <a href="#" onclick="exportLinks();return false;">Guardar</a><span class="sep">|</span>
+            <span>Mi alldashboards</span><span class="sep">|</span>
+            <a href="#" onclick="pickImport();return false;">Importar</a><span class="sep">|</span>
+            <a href="#" class="hot" onclick="openLinkModal();return false;">Agregar link</a>
+          </div>
+          <div class="nc-date" id="nc-date">—</div>
+        </div>
+      </div>
+      <hr class="nc-rule">
+      <div class="youare">Usted está en: <a href="#" onclick="goHome();return false;">Inicio</a> &gt; Mi alldashboards - <span class="js-user">usuario</span></div>
+      <div class="titlerow">
+        <h1>Mi alldashboards - <span class="js-user">usuario</span></h1>
+        <div class="quick">
+          <a onclick="openLinkModal()"><svg><use href="#i-channels"/></svg>Agregar canales</a>
+          <a onclick="openOverlay('sec-modal')"><svg><use href="#i-prefs"/></svg>Preferencias</a>
+          <a onclick="openOverlay('about-modal')"><svg><use href="#i-help"/></svg>Ayuda</a>
+          <a onclick="doLogout()"><svg><use href="#i-signout"/></svg>Desconectar</a>
+        </div>
+      </div>
+
+      <div class="cols">
+        <!-- IZQUIERDA -->
+        <div>
+          <section class="chan" data-chan="left">
+            <div class="chan-h"><span class="ct">Bienvenido, <span class="js-user">usuario</span></span><span class="cbtns">
+              <button type="button" title="Agregar link aquí" onclick="openLinkModal(null,'left')"><svg><use href="#i-edit"/></svg></button>
+              <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
+              <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
+            <div class="chan-b" id="links-left"></div>
+          </section>
+          <section class="chan" data-chan="cal">
+            <div class="chan-h"><span class="ct">Calendario</span><span class="cbtns">
+              <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
+              <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
+            <div class="chan-b" id="cal"></div>
+          </section>
+        </div>
+
+        <!-- CENTRO -->
+        <div>
+          <section class="chan chan-sub" data-chan="search-wrap">
+            <div class="chan-h bare"><span class="ct"></span><span class="cbtns">
+              <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
+              <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
+            <div class="chan-b" style="padding:8px">
+              <section class="chan" data-chan="search" style="margin:0">
+                <div class="chan-h"><span class="ct">Buscar en la Web</span><span class="cbtns">
+                  <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
+                  <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
+                <div class="chan-b">
+                  <form class="srch" onsubmit="doSearch('google');return false;">
+                    <input class="w-in" id="search-q" type="text" aria-label="Texto a buscar" />
+                    <button class="w-btn" type="submit">Buscar</button>
+                  </form>
+                  <div class="srch-links">
+                    <a href="#" onclick="doSearch('google');return false;">Google</a>
+                    <a href="#" onclick="doSearch('ddg');return false;">DuckDuckGo</a>
+                    <a href="#" onclick="doSearch('wiki');return false;">Wikipedia</a>
+                    <a href="#" onclick="doSearch('maps');return false;">Mapas</a>
+                    <a href="#" onclick="doSearch('rae');return false;">Diccionario RAE</a>
+                    <a href="#" onclick="doSearch('yt');return false;">Videos</a>
+                  </div>
+                  <div class="cats">B U S C A D O R E S</div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="chan" data-chan="tools">
+            <div class="chan-h"><span class="ct">Panel de Links</span><span class="cbtns">
+              <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
+              <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
+            <div class="chan-b">
+              <div class="tools">
+                <a onclick="openLinkModal(null,'left')">+ Agregar a la izquierda</a>
+                <a onclick="openLinkModal(null,'right')">+ Agregar a la derecha</a>
+                <a onclick="exportLinks()">Guardar links (JSON)</a>
+                <a onclick="pickImport()">Importar links (JSON)</a>
+              </div>
+              <div class="stats" id="stats"></div>
+              <input type="file" id="import-file" accept=".json,application/json" class="hidden" onchange="importLinks(event)" />
+            </div>
+          </section>
+        </div>
+
+        <!-- DERECHA -->
+        <div>
+          <section class="chan" data-chan="right">
+            <div class="chan-h"><span class="ct">Netcentro Apps</span><span class="cbtns">
+              <button type="button" title="Agregar link aquí" onclick="openLinkModal(null,'right')"><svg><use href="#i-edit"/></svg></button>
+              <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
+              <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
+            <div class="chan-b" id="links-right"></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="foot">Copyright © 1999-<span id="yr"></span> alldashboards Communications Corp. · Optimizado para 800×600 y 256 colores</div>
+    </div>
+  </div>
+
+  <!-- BARRA DE ESTADO -->
+  <div class="statusbar">
+    <div class="sb" title="Seguridad"><svg><use href="#i-padlock-sm"/></svg></div>
+    <div class="sb" title="En línea"><svg><use href="#i-plug"/></svg></div>
+    <div class="sb text" id="status-text">Documento: Listo</div>
+    <div class="sb prog sunken"><div id="sb-prog"></div></div>
+    <div class="sb comp"><span>📡</span><span>✉</span><span>💬</span><span>📝</span><span class="grip2"></span></div>
+  </div>
+</div>
+
+<!-- ═════════ VENTANAS ═════════ -->
+<div class="overlay" id="link-modal" onclick="if(event.target===this)closeOverlay('link-modal')">
+  <div class="dlg" role="dialog" aria-labelledby="link-modal-t">
+    <div class="titlebar"><span class="t-tx" id="link-modal-t">Agregar link</span><div class="tb-btns"><button type="button" onclick="closeOverlay('link-modal')">✕</button></div></div>
+    <div class="dlg-body">
+      <div class="field">
+        <span>Ícono:</span>
+        <div class="emoji-row">
+          <div class="emoji-prev sunken" id="emoji-prev" onclick="document.getElementById('emoji-grid').classList.toggle('open')" title="Elegir ícono">🔗</div>
+          <input class="w-in" id="emoji-custom" type="text" placeholder="o escribí un emoji" style="flex:1" oninput="onCustomEmoji()" />
+        </div>
+        <div class="emoji-grid sunken" id="emoji-grid"></div>
+      </div>
+      <div class="field"><label for="link-title">Título:</label><input class="w-in" id="link-title" type="text" maxlength="60" placeholder="Ej: Sitio de Calidad" /></div>
+      <div class="field"><label for="link-url">Dirección (URL):</label><input class="w-in" id="link-url" type="text" placeholder="https://..." /></div>
+      <div class="field"><span>Ubicación en la página:</span>
+        <div class="radios">
+          <label><input type="radio" name="link-side" value="left" checked /> Columna izquierda</label>
+          <label><input type="radio" name="link-side" value="right" /> Columna derecha</label>
+        </div>
+      </div>
+      <div class="field"><span>Color:</span><div class="colors" id="colors"></div></div>
+      <div class="err-line" id="link-err"></div>
+      <div class="dlg-foot">
+        <button class="w-btn default" type="button" onclick="saveLink()">Aceptar</button>
+        <button class="w-btn" type="button" onclick="closeOverlay('link-modal')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="sec-modal" onclick="if(event.target===this)closeOverlay('sec-modal')">
+  <div class="dlg" role="dialog" aria-labelledby="sec-modal-t">
+    <div class="titlebar"><span class="t-tx" id="sec-modal-t">Información de seguridad</span><div class="tb-btns"><button type="button" onclick="closeOverlay('sec-modal')">✕</button></div></div>
+    <div class="dlg-body">
+      <div class="about"><svg width="40" height="40"><use href="#i-lock"/></svg>
+        <div>Esta página guarda los links <b>solo en este navegador</b> (almacenamiento local). Si borrás los datos del sitio se pierden, así que conviene usar <b>Archivo › Guardar links como...</b> de vez en cuando.<br><br>
+        El usuario y la contraseña sirven para que la pantalla no quede a la vista de cualquiera. No es una protección fuerte, porque viven dentro del propio archivo.</div>
+      </div>
+      <div class="dlg-foot"><button class="w-btn default" type="button" onclick="closeOverlay('sec-modal')">Aceptar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="about-modal" onclick="if(event.target===this)closeOverlay('about-modal')">
+  <div class="dlg" role="dialog" aria-labelledby="about-modal-t">
+    <div class="titlebar"><span class="t-tx" id="about-modal-t">Acerca de alldashboards Navigator</span><div class="tb-btns"><button type="button" onclick="closeOverlay('about-modal')">✕</button></div></div>
+    <div class="dlg-body">
+      <div class="about"><div class="nc-logo" style="flex-shrink:0">A</div>
+        <div><b>alldashboards Navigator 4.7</b><br>Panel personal de links con aspecto de navegador de 1999.<br><br>
+        • Pasá el mouse por un link para ver su dirección abajo, en la barra de estado.<br>
+        • Las rayitas de la izquierda de cada barra la ocultan o la muestran.<br>
+        • Los botoncitos de cada canal permiten agregar, minimizar o cerrar.<br>
+        • Al pasar el mouse sobre un link aparecen ▲▼ para ordenarlo, ◀▶ para cambiarlo de columna, ✎ y ✕.<br>
+        • En la barra Dirección podés escribir una web y pulsar Enter para abrirla.</div>
+      </div>
+      <div class="dlg-foot"><button class="w-btn default" type="button" onclick="closeOverlay('about-modal')">Aceptar</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════ ACCESO ═══════════════ */
+const VALID_USERS = ["ususario", "usuario"];
+const VALID_PASS  = "1234";
+let currentUser = "usuario";
+
+function resetLogin() {
+  document.getElementById("login-user").value = "";
+  document.getElementById("login-pass").value = "";
+  document.getElementById("login-error").classList.remove("show");
+  document.getElementById("login-user").focus();
+}
+
+function doLogin() {
+  const u = document.getElementById("login-user").value.trim();
+  const p = document.getElementById("login-pass").value;
+  if (!VALID_USERS.includes(u.toLowerCase()) || p !== VALID_PASS) {
+    document.getElementById("login-error").classList.add("show");
+    beep();
+    return;
+  }
+  currentUser = u;
+  document.getElementById("login-error").classList.remove("show");
+  startDial(document.getElementById("opt-sound").checked);
+}
+
+/* ═══════════════ MÓDEM (síntesis con Web Audio) ═══════════════ */
+let actx = null, modemOut = null, dialTimers = [], dialDone = false;
+
+function beep() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "square"; o.frequency.value = 880; g.gain.value = .05;
+    o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + .12);
+    setTimeout(() => c.close(), 400);
+  } catch (e) {}
+}
+
+function noiseBuffer(ctx, secs) {
+  const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * secs), ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+
+/* tono simple (o suma de tonos) entre t0 y t1 */
+function tone(ctx, out, freqs, t0, t1, vol, type) {
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(vol, t0 + .01);
+  g.gain.setValueAtTime(vol, Math.max(t0 + .01, t1 - .01));
+  g.gain.linearRampToValueAtTime(0, t1);
+  g.connect(out);
+  freqs.forEach(f => {
+    const o = ctx.createOscillator();
+    o.type = type || "sine"; o.frequency.value = f;
+    o.connect(g); o.start(t0); o.stop(t1 + .02);
+  });
+  return g;
+}
+
+/* FSK: un oscilador que salta entre dos frecuencias al azar (como los bits) */
+function fsk(ctx, out, f0, f1, baud, t0, t1, vol) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "sine";
+  for (let t = t0; t < t1; t += 1 / baud) o.frequency.setValueAtTime(Math.random() < .5 ? f0 : f1, t);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .02);
+  g.gain.setValueAtTime(vol, t1 - .02); g.gain.linearRampToValueAtTime(0, t1);
+  o.connect(g).connect(out); o.start(t0); o.stop(t1 + .05);
+}
+
+/* ruido filtrado (el famoso "shhhhh" del entrenamiento) */
+function hiss(ctx, out, t0, t1, vol, freq, q, wobble) {
+  const s = ctx.createBufferSource(); s.buffer = noiseBuffer(ctx, t1 - t0 + .1);
+  const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .04);
+  if (wobble) for (let t = t0 + .1; t < t1 - .1; t += .09) g.gain.setValueAtTime(vol * (.65 + Math.random() * .5), t);
+  g.gain.setValueAtTime(vol, t1 - .05); g.gain.linearRampToValueAtTime(0, t1);
+  s.connect(f).connect(g).connect(out); s.start(t0); s.stop(t1 + .05);
+}
+
+const DTMF = { "0":[941,1336],"1":[697,1209],"2":[697,1336],"3":[697,1477],"4":[770,1209],"5":[770,1336],"6":[770,1477],"7":[852,1209],"8":[852,1336],"9":[852,1477] };
+
+/* arma toda la secuencia y devuelve su duración en segundos */
+function scheduleModem(ctx, out, T) {
+  // 1) tono de invitación a marcar
+  tone(ctx, out, [350, 440], T, T + 1.3, .18);
+  // 2) marcación por tonos: 0610-555-2026
+  let t = T + 1.45;
+  "06105552026".split("").forEach(d => { tone(ctx, out, DTMF[d], t, t + .085, .22); t += .13; });
+  // 3) llamada (ring-back) y alguien atiende
+  t += .35;
+  tone(ctx, out, [440, 480], t, t + 1.3, .14);
+  t += 1.6;
+  const answer = t;
+  // 4) tono de respuesta 2100 Hz con inversiones de fase (pequeños cortes)
+  for (let k = 0; k < 6; k++) tone(ctx, out, [2100], t + k * .45, t + k * .45 + .43, .13);
+  t += 2.75;
+  // 5) negociación V.8 (pitidos FSK de ambos lados)
+  fsk(ctx, out, 980, 1180, 300, t, t + .9, .12);
+  fsk(ctx, out, 1650, 1850, 300, t + .15, t + .9, .10);
+  t += 1.0;
+  // 6) "biii-buuu": tonos de sondeo
+  tone(ctx, out, [1200], t, t + .45, .14);
+  tone(ctx, out, [2400], t + .05, t + .5, .09);
+  tone(ctx, out, [1800, 2600], t + .55, t + .85, .08, "triangle");
+  t += 1.0;
+  // 7) sondeo de línea: peine de tonos, dos ráfagas
+  const comb = []; for (let f = 150; f <= 3750; f += 300) comb.push(f);
+  tone(ctx, out, comb, t, t + .32, .025);
+  tone(ctx, out, comb, t + .55, t + .87, .025);
+  tone(ctx, out, [1000], t + .9, t + 1.25, .07, "square");
+  t += 1.4;
+  const verify = t;
+  // 8) entrenamiento del ecualizador: siseo con chirridos
+  hiss(ctx, out, t, t + 1.4, .5, 1800, .7, true);
+  fsk(ctx, out, 1200, 2400, 600, t + .2, t + 1.2, .05);
+  hiss(ctx, out, t + 1.5, t + 4.2, .55, 1900, .5, true);
+  hiss(ctx, out, t + 1.6, t + 4.2, .22, 900, 1.2, true);
+  fsk(ctx, out, 1750, 2050, 1200, t + 2.4, t + 3.6, .035);
+  t += 4.3;
+  return { total: t - T, answer: answer - T, verify: verify - T };
+}
+
+function setLed(id, on) { const el = document.getElementById(id); if (el) el.classList.toggle("on", on); }
+function setDial(msg, pct) {
+  document.getElementById("dial-status").textContent = msg;
+  if (pct != null) document.getElementById("dial-progress").style.width = pct + "%";
+}
+
+let dotTimer = null;
+function startDial(withSound) {
+  dialDone = false;
+  document.getElementById("dlg-login").classList.add("hidden");
+  document.getElementById("dlg-dial").classList.remove("hidden");
+  setDial("Inicializando módem...", 2);
+  ["led-oh","led-cd","led-rd","led-sd"].forEach(id => setLed(id, false));
+
+  // animación de puntitos entre las dos PCs
+  let k = 0;
+  const dots = [...document.querySelectorAll("#dial-dots span")];
+  clearInterval(dotTimer);
+  dotTimer = setInterval(() => { dots.forEach((d, i) => d.classList.toggle("on", i === k % dots.length)); k++; }, 180);
+
+  let tl = { total: 16.7, answer: 5.8, verify: 12.4 };
+  if (withSound) {
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      modemOut = actx.createGain(); modemOut.gain.value = .9;
+      // un poco de "línea telefónica": recorte de graves y agudos
+      const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280;
+      const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600;
+      modemOut.connect(hp).connect(lp).connect(actx.destination);
+      tl = scheduleModem(actx, modemOut, actx.currentTime + .1);
+    } catch (e) { actx = null; }
+  }
+
+  const at = (sec, fn) => dialTimers.push(setTimeout(fn, sec * 1000));
+  at(.3,  () => { setLed("led-oh", true); setDial("Esperando tono de marcar...", 6); });
+  at(1.45,() => setDial("Marcando 0610-555-2026...", 14));
+  at(3.0, () => setDial("Llamando...", 24));
+  at(tl.answer, () => { setLed("led-cd", true); setDial("Negociando la conexión...", 40); });
+  at(tl.answer + 2.8, () => { setLed("led-rd", true); setLed("led-sd", true); setDial("Sincronizando módems...", 58); });
+  at(tl.verify, () => setDial("Verificando usuario y contraseña...", 76));
+  at(tl.verify + 2.2, () => setDial("Iniciando sesión en la red...", 90));
+  at(tl.total, () => { setDial("Conectado a 56.000 bps", 100); });
+  at(tl.total + .8, () => finishDial(false));
+}
+
+function stopModemSound() {
+  dialTimers.forEach(clearTimeout); dialTimers = [];
+  clearInterval(dotTimer);
+  if (actx) { try { actx.close(); } catch (e) {} actx = null; }
+}
+
+function cancelDial() {
+  stopModemSound();
+  document.getElementById("dlg-dial").classList.add("hidden");
+  document.getElementById("dlg-login").classList.remove("hidden");
+  document.getElementById("login-pass").value = "";
+  document.getElementById("login-pass").focus();
+}
+
+function finishDial(skipped) {
+  if (dialDone) return;
+  dialDone = true;
+  stopModemSound();
+  enterApp();
+}
+
+/* ═══════════════ NAVEGADOR ═══════════════ */
+const HOME_URL = () => "http://my.alldashboards.com/" + encodeURIComponent(currentUser);
+
+function enterApp() {
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.querySelectorAll(".js-user").forEach(el => el.textContent = currentUser);
+  document.getElementById("win-title").textContent = `Mi alldashboards - ${currentUser} - Navigator`;
+  document.getElementById("loc-input").value = HOME_URL();
+  loadLinks();
+  restoreUI();
+  renderAll();
+  renderCalendar();
+  simulateLoad();
+}
+
+function doLogout() {
+  closeMenus();
+  ["link-modal","sec-modal","about-modal"].forEach(closeOverlay);
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login-screen").classList.remove("hidden");
+  document.getElementById("dlg-dial").classList.add("hidden");
+  document.getElementById("dlg-login").classList.remove("hidden");
+  resetLogin();
+}
+
+/* barra de estado + throbber */
+let loadTimer = null;
+function setStatus(t) { document.getElementById("status-text").textContent = t; }
+function simulateLoad() {
+  const thr = document.getElementById("throbber"), prog = document.getElementById("sb-prog"), stop = document.getElementById("btn-stop");
+  clearInterval(loadTimer);
+  thr.classList.add("busy"); stop.disabled = false;
+  let p = 0;
+  const msgs = ["Buscando servidor my.alldashboards.com...", "Conectando con el servidor...", "Esperando respuesta...", "Transfiriendo datos desde my.alldashboards.com..."];
+  loadTimer = setInterval(() => {
+    p += 9 + Math.random() * 14;
+    setStatus(p < 100 ? `${msgs[Math.min(3, Math.floor(p / 25))]} (${Math.min(99, Math.round(p))}%)` : "Documento: Listo");
+    prog.style.width = Math.min(100, p) + "%";
+    if (p >= 100) stopLoading();
+  }, 160);
+}
+function stopLoading() {
+  clearInterval(loadTimer);
+  document.getElementById("throbber").classList.remove("busy");
+  document.getElementById("btn-stop").disabled = true;
+  document.getElementById("sb-prog").style.width = "0";
+  setStatus("Documento: Listo");
+}
+function reloadPage() { closeMenus(); renderAll(); renderCalendar(); simulateLoad(); }
+function goHome() { closeMenus(); document.getElementById("viewport").scrollTo({ top: 0, behavior: "smooth" }); document.getElementById("loc-input").value = HOME_URL(); simulateLoad(); }
+function focusSearch() { closeMenus(); const q = document.getElementById("search-q"); q.scrollIntoView({ block: "center" }); q.focus(); }
+
+/* barras plegables */
+function toggleBar(id) {
+  closeMenus();
+  const el = document.getElementById(id);
+  el.classList.toggle("collapsed");
+  saveUI();
+}
+/* canales minimizables */
+function toggleChan(btn) {
+  btn.closest(".chan").classList.toggle("min");
+  saveUI();
+}
+function expandAll() { closeMenus(); document.querySelectorAll(".chan.min").forEach(c => c.classList.remove("min")); saveUI(); }
+function saveUI() {
+  const ui = {
+    bars: ["navbar","locbar","persbar"].filter(id => document.getElementById(id).classList.contains("collapsed")),
+    chans: [...document.querySelectorAll(".chan.min")].map(c => c.dataset.chan),
+  };
+  try { localStorage.setItem("adbn_ui", JSON.stringify(ui)); } catch (e) {}
+}
+function restoreUI() {
+  let ui = null;
+  try { ui = JSON.parse(localStorage.getItem("adbn_ui") || "null"); } catch (e) {}
+  if (!ui) return;
+  (ui.bars || []).forEach(id => document.getElementById(id)?.classList.add("collapsed"));
+  (ui.chans || []).forEach(c => document.querySelector(`.chan[data-chan="${c}"]`)?.classList.add("min"));
+}
+
+/* menús */
+function closeMenus() {
+  document.querySelectorAll(".menu.open").forEach(m => m.classList.remove("open"));
+  document.getElementById("bm-dd").classList.remove("open");
+}
+document.getElementById("menubar").addEventListener("click", e => {
+  const top = e.target.closest(".menu > button");
+  if (top) {
+    const m = top.parentElement, was = m.classList.contains("open");
+    closeMenus();
+    if (!was) m.classList.add("open");
+    e.stopPropagation();
+    return;
+  }
+  if (e.target.closest(".dd button, .dd a")) setTimeout(closeMenus, 0);
+});
+document.getElementById("menubar").addEventListener("mouseover", e => {
+  const top = e.target.closest(".menu > button");
+  if (top && document.querySelector(".menu.open") && !top.parentElement.classList.contains("open")) {
+    closeMenus(); top.parentElement.classList.add("open");
+  }
+});
+document.addEventListener("click", e => { if (!e.target.closest(".menu") && !e.target.closest(".bm-wrap")) closeMenus(); });
+
+function toggleBookmarks(e) {
+  e.stopPropagation();
+  const dd = document.getElementById("bm-dd"), was = dd.classList.contains("open");
+  closeMenus();
+  if (!was) dd.classList.add("open");
+}
+
+/* barra Dirección */
+function normUrl(u) { u = u.trim(); if (!u) return ""; return /^[a-z]+:\/\//i.test(u) ? u : "https://" + u; }
+function goLocation() {
+  const v = document.getElementById("loc-input").value.trim();
+  if (!v || v === HOME_URL()) { goHome(); return; }
+  if (!/[.:]/.test(v) || /\s/.test(v)) { document.getElementById("search-q").value = v; doSearch("google"); return; }
+  window.open(normUrl(v), "_blank", "noopener");
+}
+document.getElementById("loc-input").addEventListener("keydown", e => { if (e.key === "Enter") goLocation(); });
+function addFromLocation() {
+  const v = document.getElementById("loc-input").value.trim();
+  const url = v && v !== HOME_URL() ? normUrl(v) : "";
+  openLinkModal(null, "left", url);
+}
+
+/* búsqueda */
+const ENGINES = {
+  google: q => "https://www.google.com/search?q=" + q,
+  ddg:    q => "https://duckduckgo.com/?q=" + q,
+  wiki:   q => "https://es.wikipedia.org/w/index.php?search=" + q,
+  maps:   q => "https://www.google.com/maps/search/" + q,
+  rae:    q => "https://dle.rae.es/" + q,
+  yt:     q => "https://www.youtube.com/results?search_query=" + q,
+};
+function doSearch(engine) {
+  const q = document.getElementById("search-q").value.trim();
+  if (!q) { document.getElementById("search-q").focus(); return; }
+  window.open(ENGINES[engine](encodeURIComponent(q)), "_blank", "noopener");
+}
+
+/* hover sobre links → dirección en la barra de estado (como en 1999) */
+document.addEventListener("mouseover", e => {
+  if (document.getElementById("app").classList.contains("hidden")) return;
+  const a = e.target.closest("a[href]");
+  if (a && /^https?:/i.test(a.getAttribute("href"))) setStatus(a.href);
+});
+document.addEventListener("mouseout", e => {
+  const a = e.target.closest("a[href]");
+  if (a && !document.getElementById("throbber").classList.contains("busy")) setStatus("Documento: Listo");
+});
+
+/* fecha y reloj */
+const DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function tickDate() {
+  const d = new Date();
+  const hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, "0");
+  document.getElementById("nc-date").textContent = `${DIAS[d.getDay()]} - ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()} - ${hh}:${mm} hs`;
+  document.getElementById("yr").textContent = d.getFullYear();
+}
+tickDate(); setInterval(tickDate, 20000);
+
+/* calendario mensual */
+let calOffset = 0;
+function renderCalendar() {
+  const now = new Date();
+  const base = new Date(now.getFullYear(), now.getMonth() + calOffset, 1);
+  const y = base.getFullYear(), m = base.getMonth();
+  const startDow = (base.getDay() + 6) % 7; // semana empieza el lunes
+  const days = new Date(y, m + 1, 0).getDate();
+  let html = `<div class="cal-h"><button type="button" onclick="calOffset--;renderCalendar()" title="Mes anterior">◀</button><span>${MESES[m][0].toUpperCase() + MESES[m].slice(1)} ${y}</span><button type="button" onclick="calOffset++;renderCalendar()" title="Mes siguiente">▶</button></div>`;
+  html += `<table class="cal"><tr>${["L","M","M","J","V","S","D"].map(d => `<th>${d}</th>`).join("")}</tr><tr>`;
+  let cell = 0;
+  for (let i = 0; i < startDow; i++, cell++) html += `<td class="out"></td>`;
+  for (let d = 1; d <= days; d++, cell++) {
+    if (cell && cell % 7 === 0) html += "</tr><tr>";
+    const today = calOffset === 0 && d === now.getDate();
+    html += `<td class="${today ? "today" : ""}">${d}</td>`;
+  }
+  while (cell % 7) { html += `<td class="out"></td>`; cell++; }
+  html += "</tr></table>";
+  document.getElementById("cal").innerHTML = html;
+}
+
+/* ═══════════════ LINKS (mismo formato que alldashboards) ═══════════════ */
+const LS_KEY = "adb_links";
+const LINK_COLORS = ["#2563EB","#7C3AED","#DB2777","#DC2626","#D97706","#16A34A","#0891B2","#475569"];
+const EMOJI_LIST = ["🔗","📌","📎","🌐","📊","📋","📁","📂","⭐","🏷️","🔍","📝","💼","📈","📉","💡","🔔","📣","🗂️","📅","✅","⚙️","🛠️","🔒","🏠","🚀","📧","💬","🖨️","💾","🖥️","📱","🎯","📦","🧾","🧮","🗃️","🔑","📐","🧩"];
+let linksData = [], editingId = null, selEmoji = "🔗", selColor = LINK_COLORS[0];
+
+function loadLinks() {
+  try { linksData = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch (e) { linksData = []; }
+  if (!Array.isArray(linksData)) linksData = [];
+}
+function saveLinks() { try { localStorage.setItem(LS_KEY, JSON.stringify(linksData)); } catch (e) {} }
+const sideOf = l => l.side === "right" ? "right" : "left";
+function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function safeHref(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
+function hostOf(u) { try { return new URL(u).host.replace(/^www\./, ""); } catch (e) { return u; } }
+function isNew(l) { return l.createdAt && Date.now() - Date.parse(l.createdAt) < 7 * 864e5; }
+
+function renderAll() {
+  renderColumn("left"); renderColumn("right");
+  renderPersonalBar(); renderBookmarks(); renderStats();
+}
+
+function renderColumn(side) {
+  const box = document.getElementById(side === "right" ? "links-right" : "links-left");
+  const items = linksData.filter(l => sideOf(l) === side);
+  if (!items.length) {
+    box.innerHTML = `<div class="lk-empty">${!linksData.length && side === "left"
+      ? `¡Nuevo! Todavía no hay links guardados. <a href="#" onclick="openLinkModal(null,'left');return false;">Agregá el primero</a> o <a href="#" onclick="pickImport();return false;">importá tu archivo JSON</a>.`
+      : `Sin links en esta columna. <a href="#" onclick="openLinkModal(null,'${side}');return false;">Agregar uno</a>.`}</div>`;
+    return;
+  }
+  box.innerHTML = items.map((l, i) => `
+    <div class="lk">
+      <span class="lk-ic">${esc(l.emoji || "🔗")}</span>
+      <div class="lk-tx">
+        ${isNew(l) ? `<span class="lk-new">¡Nuevo!</span>` : ""}<a href="${esc(safeHref(l.url))}" target="_blank" rel="noopener">${esc(l.title)}</a>
+        <div class="lk-u"><span class="lk-sw" style="background:${esc(l.color || "#2563EB")}"></span>${esc(hostOf(l.url))}</div>
+      </div>
+      <span class="lk-ctl">
+        <button type="button" title="Subir" ${i === 0 ? "disabled" : ""} onclick="moveLink('${esc(l.id)}','up')">▲</button>
+        <button type="button" title="Bajar" ${i === items.length - 1 ? "disabled" : ""} onclick="moveLink('${esc(l.id)}','down')">▼</button>
+        <button type="button" title="${side === "right" ? "Pasar a la izquierda" : "Pasar a la derecha"}" onclick="switchSide('${esc(l.id)}')">${side === "right" ? "◀" : "▶"}</button>
+        <button type="button" title="Editar" onclick="editLink('${esc(l.id)}')">✎</button>
+        <button type="button" title="Eliminar" onclick="deleteLink('${esc(l.id)}')">✕</button>
+      </span>
+    </div>`).join("");
+}
+
+function orderedAll() { return [...linksData.filter(l => sideOf(l) === "left"), ...linksData.filter(l => sideOf(l) === "right")]; }
+
+function renderPersonalBar() {
+  const box = document.getElementById("pers");
+  const items = orderedAll().slice(0, 10);
+  box.innerHTML = items.length
+    ? items.map(l => `<a href="${esc(safeHref(l.url))}" target="_blank" rel="noopener" title="${esc(l.title)}"><svg class="pg"><use href="#i-page"/></svg>${esc(l.title.length > 22 ? l.title.slice(0, 21) + "…" : l.title)}</a>`).join("")
+      + (linksData.length > 10 ? `<button type="button" onclick="toggleBookmarks(event)">» más</button>` : "")
+    : `<span class="pers-empty">Barra personal vacía: los links que agregues aparecen acá.</span>`;
+}
+
+function renderBookmarks() {
+  const all = orderedAll();
+  const list = all.length
+    ? all.map(l => `<a href="${esc(safeHref(l.url))}" target="_blank" rel="noopener"><span>${esc(l.emoji || "🔗")} ${esc(l.title)}</span></a>`).join("")
+    : `<div class="dd-empty">(vacío)</div>`;
+  document.getElementById("bm-dd").innerHTML =
+    `<button type="button" onclick="openLinkModal()">Agregar marcador</button><button type="button" onclick="exportLinks()">Guardar marcadores...</button><hr>` + list;
+  document.getElementById("dd-comm").innerHTML =
+    `<button type="button" onclick="openLinkModal()">Agregar marcador</button><hr>` + list;
+}
+
+function renderStats() {
+  const L = linksData.filter(l => sideOf(l) === "left").length, R = linksData.length - L;
+  const last = [...linksData].filter(l => l.createdAt).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  document.getElementById("stats").innerHTML =
+    `Links guardados: <b>${linksData.length}</b> (izquierda ${L} · derecha ${R})` +
+    (last ? `<br>Último agregado: <b>${esc(last.title)}</b>, el ${new Date(last.createdAt).toLocaleDateString("es-AR")}` : "");
+}
+
+function moveLink(id, dir) {
+  const link = linksData.find(l => l.id === id); if (!link) return;
+  const side = sideOf(link);
+  const pos = linksData.map((l, i) => sideOf(l) === side ? i : -1).filter(i => i > -1);
+  const p = pos.indexOf(linksData.indexOf(link)), q = dir === "up" ? p - 1 : p + 1;
+  if (q < 0 || q >= pos.length) return;
+  [linksData[pos[p]], linksData[pos[q]]] = [linksData[pos[q]], linksData[pos[p]]];
+  saveLinks(); renderAll();
+}
+function switchSide(id) {
+  const i = linksData.findIndex(l => l.id === id); if (i < 0) return;
+  const [l] = linksData.splice(i, 1);
+  l.side = sideOf(l) === "right" ? "left" : "right";
+  linksData.push(l); saveLinks(); renderAll();
+}
+function editLink(id) { const l = linksData.find(x => x.id === id); if (l) openLinkModal(l); }
+function deleteLink(id) {
+  const l = linksData.find(x => x.id === id); if (!l) return;
+  if (!confirm(`¿Eliminar el link "${l.title}"?`)) return;
+  linksData = linksData.filter(x => x.id !== id); saveLinks(); renderAll();
+}
+
+/* ventanas */
+function openOverlay(id) { closeMenus(); document.getElementById(id).classList.add("open"); }
+function closeOverlay(id) { document.getElementById(id).classList.remove("open"); if (id === "link-modal") editingId = null; }
+
+function openLinkModal(prefill = null, side = "left", url = "") {
+  closeMenus();
+  editingId = prefill ? prefill.id : null;
+  selEmoji = prefill?.emoji || "🔗";
+  selColor = prefill?.color || LINK_COLORS[0];
+  document.getElementById("link-modal-t").textContent = prefill ? "Editar link" : "Agregar link";
+  document.getElementById("emoji-prev").textContent = selEmoji;
+  document.getElementById("emoji-custom").value = "";
+  document.getElementById("link-title").value = prefill?.title || "";
+  document.getElementById("link-url").value = prefill?.url || url || "";
+  const s = prefill ? sideOf(prefill) : side;
+  document.querySelectorAll('input[name="link-side"]').forEach(r => r.checked = r.value === s);
+  document.getElementById("link-err").textContent = "";
+  document.getElementById("emoji-grid").classList.remove("open");
+  document.getElementById("emoji-grid").innerHTML = EMOJI_LIST.map(e => `<span onclick="pickEmoji('${e}')">${e}</span>`).join("");
+  renderColors();
+  openOverlay("link-modal");
+  setTimeout(() => document.getElementById("link-title").focus(), 30);
+}
+function pickEmoji(e) { selEmoji = e; document.getElementById("emoji-prev").textContent = e; document.getElementById("emoji-custom").value = ""; document.getElementById("emoji-grid").classList.remove("open"); }
+function onCustomEmoji() { const v = document.getElementById("emoji-custom").value.trim(); if (v) { selEmoji = v; document.getElementById("emoji-prev").textContent = v; } }
+function renderColors() {
+  document.getElementById("colors").innerHTML = LINK_COLORS.map(c => `<span class="${c === selColor ? "sel" : ""}" style="background:${c}" onclick="selColor='${c}';renderColors()" title="${c}"></span>`).join("");
+}
+function saveLink() {
+  const title = document.getElementById("link-title").value.trim();
+  let url = document.getElementById("link-url").value.trim();
+  const err = document.getElementById("link-err");
+  if (!title) { err.textContent = "El título es obligatorio."; return; }
+  if (!url) { err.textContent = "La dirección es obligatoria."; return; }
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url.replace(/^[a-z]+:\/\//i, "");
+  const side = document.querySelector('input[name="link-side"]:checked')?.value === "right" ? "right" : "left";
+  if (editingId) {
+    const i = linksData.findIndex(l => l.id === editingId);
+    if (i > -1) {
+      const upd = { ...linksData[i], title, url, side, emoji: selEmoji, color: selColor };
+      if (sideOf(linksData[i]) !== side) { linksData.splice(i, 1); linksData.push(upd); } else linksData[i] = upd;
+    }
+  } else {
+    linksData.push({ id: "lnk_" + Date.now(), title, url, side, emoji: selEmoji, color: selColor, createdAt: new Date().toISOString() });
+  }
+  saveLinks(); renderAll(); closeOverlay("link-modal");
+}
+document.getElementById("link-modal").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type === "text") saveLink(); });
+
+/* exportar / importar (compatible con el JSON de alldashboards) */
+function exportLinks() {
+  closeMenus();
+  if (!linksData.length) { alert("No hay links para guardar."); return; }
+  const blob = new Blob([JSON.stringify(linksData, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `alldashboards-links-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function pickImport() { closeMenus(); document.getElementById("import-file").click(); }
+function importLinks(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const arr = JSON.parse(ev.target.result);
+      if (!Array.isArray(arr)) throw new Error();
+      const have = new Set(linksData.map(l => l.id));
+      const nuevos = arr.filter(l => l && l.id && l.title && l.url && !have.has(l.id));
+      linksData = [...linksData, ...nuevos];
+      saveLinks(); renderAll(); simulateLoad();
+      alert(`Importación terminada: ${nuevos.length} link(s) agregado(s).`);
+    } catch (err) { alert("El archivo no tiene un formato válido."); }
+    e.target.value = "";
+  };
+  r.readAsText(f);
+}
+
+/* teclado */
+document.addEventListener("keydown", e => {
+  const loginVisible = !document.getElementById("login-screen").classList.contains("hidden");
+  if (loginVisible) {
+    if (e.key === "Enter" && !document.getElementById("dlg-login").classList.contains("hidden")) doLogin();
+    if (e.key === "Escape" && !document.getElementById("dlg-dial").classList.contains("hidden")) cancelDial();
+    return;
+  }
+  if (e.key === "Escape") { closeMenus(); ["link-modal","sec-modal","about-modal"].forEach(closeOverlay); }
+  if (e.ctrlKey && !e.shiftKey && !e.altKey) {
+    const k = e.key.toLowerCase();
+    if (k === "n") { e.preventDefault(); openLinkModal(); }
+    if (k === "s") { e.preventDefault(); exportLinks(); }
+    if (k === "r") { e.preventDefault(); reloadPage(); }
+    if (k === "f") { e.preventDefault(); focusSearch(); }
+  }
+});
+
+document.getElementById("login-user").focus();
+</script>
+</body>
+</html>
