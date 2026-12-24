@@ -94,17 +94,6 @@
   .tbar.collapsed .grip { width:60px; padding:1px 2px; flex-direction:column; }
   .tbar.collapsed .grip::before, .tbar.collapsed .grip::after { border:0; border-top:1px solid var(--hi); border-bottom:1px solid var(--shadow); }
 
-  /* barra de ubicación */
-  .locbar .loc { flex:1; display:flex; align-items:center; gap:6px; padding:2px 6px; min-width:0; }
-  .tbtn { display:flex; align-items:center; gap:4px; background:none; border:1px solid transparent; padding:1px 4px; cursor:pointer; font-size:12px; white-space:nowrap; }
-  .tbtn:hover { border-color:var(--hi) var(--shadow) var(--shadow) var(--hi); }
-  .tbtn svg { width:18px; height:18px; }
-  .loc label { font-size:12px; white-space:nowrap; }
-  .loc-field { flex:1; min-width:80px; display:flex; height:21px; background:#fff; border:1px solid; border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); box-shadow:inset 1px 1px 0 var(--dark); }
-  .loc-field input { flex:1; min-width:0; border:0; outline:none; padding:0 4px; font-size:12px; background:transparent; }
-  .loc-field button { width:16px; background:var(--face); border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); font-size:8px; cursor:pointer; }
-  .bm-wrap { position:relative; }
-
   /* barra personal */
   .persbar .pers { flex:1; display:flex; align-items:center; gap:2px; padding:1px 4px; overflow-x:auto; scrollbar-width:none; }
   .persbar .pers::-webkit-scrollbar { display:none; }
@@ -216,7 +205,6 @@
     .nc-head { flex-direction:column; }
     .nc-right { width:100%; }
     .page { font-size:14px; }
-    .loc label, .tbtn .hide-sm { display:none; }
     .sb.prog { display:none; }
   }
   @media print {
@@ -232,8 +220,6 @@
 <!-- ═════════ ÍCONOS (SVG reutilizables) ═════════ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-bookmark" viewBox="0 0 24 24"><rect x="4" y="5" width="15" height="16" fill="#fff" stroke="#333"/><path d="M8 2h8v10l-4-3-4 3z" fill="#2b5fd8" stroke="#123"/></symbol>
-    <symbol id="i-related" viewBox="0 0 24 24"><circle cx="11" cy="12" r="8" fill="#6ab0ff" stroke="#135"/><path d="M4 10h14M5 15h12M11 4c-4 5-4 11 0 16M11 4c4 5 4 11 0 16" stroke="#135" fill="none" stroke-width=".8"/><rect x="14" y="2" width="9" height="7" fill="#fff" stroke="#333"/></symbol>
     <symbol id="i-page" viewBox="0 0 14 16"><path d="M1 1h8l4 4v10H1z" fill="#fff" stroke="#333"/><path d="M9 1v4h4" fill="#ddd" stroke="#333"/><path d="M3 8h7M3 10h7M3 12h5" stroke="#66a"/></symbol>
     <symbol id="i-channels" viewBox="0 0 30 28"><rect x="3" y="7" width="20" height="16" fill="#fff" stroke="#333"/><path d="M6 11h14M6 14h14M6 17h10" stroke="#669"/><circle cx="22" cy="8" r="6" fill="#ffd400" stroke="#7a5a00"/><path d="M22 4v8M18 8h8" stroke="#7a3a00" stroke-width="2"/></symbol>
     <symbol id="i-prefs" viewBox="0 0 30 28"><rect x="3" y="3" width="22" height="20" fill="#fff" stroke="#333"/><rect x="3" y="3" width="22" height="4" fill="#1f3fa8"/><path d="M7 11h6M7 15h6M7 19h6" stroke="#333"/><rect x="16" y="10" width="6" height="3" fill="#ccc" stroke="#333"/><rect x="16" y="14" width="6" height="3" fill="#ccc" stroke="#333"/><path d="m19 21 6 5" stroke="#8a5a1a" stroke-width="2.5"/></symbol>
@@ -295,20 +281,6 @@
 <!-- ═════════ PANTALLA 2 · EL NAVEGADOR ═════════ -->
 <div id="app" class="hidden">
   <div class="bars">
-    <!-- BARRA DE UBICACIÓN -->
-    <div class="tbar locbar" id="locbar">
-      <div class="grip" onclick="toggleBar('locbar')" title="Ocultar/mostrar barra"></div>
-      <div class="loc">
-        <div class="bm-wrap">
-          <button class="tbtn" type="button" id="bm-btn" onclick="toggleBookmarks(event)"><svg><use href="#i-bookmark"/></svg><span class="hide-sm">Marcadores</span> ▾</button>
-          <div class="dd" id="bm-dd"></div>
-        </div>
-        <label for="loc-input">Dirección:</label>
-        <div class="loc-field"><input id="loc-input" type="text" spellcheck="false" /><button type="button" title="Ir" onclick="goLocation()">▼</button></div>
-        <button class="tbtn" type="button" onclick="addFromLocation()" title="Guardar la dirección escrita como link"><svg><use href="#i-related"/></svg><span class="hide-sm">Guardar dirección</span></button>
-      </div>
-    </div>
-
     <!-- BARRA PERSONAL: links favoritos -->
     <div class="tbar persbar" id="persbar">
       <div class="grip" onclick="toggleBar('persbar')" title="Ocultar/mostrar barra"></div>
@@ -496,12 +468,11 @@
       <div class="about"><div class="nc-logo" style="flex-shrink:0">A</div>
         <div><b>alldashboards Navigator 4.7</b><br>Panel personal de links con aspecto de navegador de 1999.<br><br>
         • Pasá el mouse por un link para ver su dirección abajo, en la barra de estado.<br>
-        • Las rayitas de la izquierda de cada barra la ocultan o la muestran.<br>
+        • Las rayitas a la izquierda de los favoritos ocultan o muestran esa barra.<br>
         • Los botoncitos de cada canal permiten agregar, minimizar o cerrar.<br>
         • Al pasar el mouse sobre un link aparecen ★, para sumarlo al encabezado, y ⋮, para moverlo, editarlo o eliminarlo.<br>
         • Abajo a la derecha están el clima, la fecha y la hora. Con un clic en el clima se actualiza.<br>
-        • En Preferencias se cambian el usuario, la contraseña y la ciudad del clima.<br>
-        • En la barra Dirección podés escribir una web y pulsar Enter para abrirla.</div>
+        • En Preferencias se cambian el usuario, la contraseña y la ciudad del clima.</div>
       </div>
       <div class="dlg-foot"><button class="w-btn default" type="button" onclick="closeOverlay('about-modal')">Aceptar</button></div>
     </div>
@@ -749,11 +720,8 @@ function finishDial(skipped) {
 }
 
 /* ═══════════════ NAVEGADOR ═══════════════ */
-const HOME_URL = () => "http://my.alldashboards.com/" + encodeURIComponent(currentUser);
-
 function showUser() {
   document.querySelectorAll(".js-user").forEach(el => el.textContent = currentUser);
-  document.getElementById("loc-input").value = HOME_URL();
 }
 function enterApp() {
   document.getElementById("login-screen").classList.add("hidden");
@@ -799,7 +767,6 @@ function stopLoading() {
   setStatus("Documento: Listo");
 }
 function reloadPage() { closeMenus(); renderAll(); startWeather(); simulateLoad(); }
-function goHome() { closeMenus(); document.getElementById("viewport").scrollTo({ top: 0, behavior: "smooth" }); document.getElementById("loc-input").value = HOME_URL(); simulateLoad(); }
 function focusSearch() { closeMenus(); const q = document.getElementById("search-q"); q.scrollIntoView({ block: "center" }); q.focus(); }
 
 /* barras plegables */
@@ -816,7 +783,7 @@ function toggleChan(btn) {
 }
 function saveUI() {
   const ui = {
-    bars: ["locbar","persbar"].filter(id => document.getElementById(id).classList.contains("collapsed")),
+    bars: ["persbar"].filter(id => document.getElementById(id).classList.contains("collapsed")),
     chans: [...document.querySelectorAll(".chan.min")].map(c => c.dataset.chan),
   };
   try { localStorage.setItem("adbn_ui", JSON.stringify(ui)); } catch (e) {}
@@ -833,28 +800,6 @@ function restoreUI() {
 function closeMenus() { document.querySelectorAll(".dd.open").forEach(d => d.classList.remove("open")); }
 document.addEventListener("click", closeMenus);
 document.getElementById("viewport").addEventListener("scroll", closeMenus);
-
-function toggleBookmarks(e) {
-  e.stopPropagation();
-  const dd = document.getElementById("bm-dd"), was = dd.classList.contains("open");
-  closeMenus();
-  if (!was) dd.classList.add("open");
-}
-
-/* barra Dirección */
-function normUrl(u) { u = u.trim(); if (!u) return ""; return /^[a-z]+:\/\//i.test(u) ? u : "https://" + u; }
-function goLocation() {
-  const v = document.getElementById("loc-input").value.trim();
-  if (!v || v === HOME_URL()) { goHome(); return; }
-  if (!/[.:]/.test(v) || /\s/.test(v)) { document.getElementById("search-q").value = v; doSearch("google"); return; }
-  window.open(normUrl(v), "_blank", "noopener");
-}
-document.getElementById("loc-input").addEventListener("keydown", e => { if (e.key === "Enter") goLocation(); });
-function addFromLocation() {
-  const v = document.getElementById("loc-input").value.trim();
-  const url = v && v !== HOME_URL() ? normUrl(v) : "";
-  openLinkModal(null, "left", url);
-}
 
 /* búsqueda */
 const ENGINES = {
@@ -979,7 +924,7 @@ function isNew(l) { return l.createdAt && Date.now() - Date.parse(l.createdAt) <
 
 function renderAll() {
   SIDES.forEach(renderColumn);
-  renderPersonalBar(); renderBookmarks(); renderStats();
+  renderPersonalBar(); renderStats();
 }
 
 function renderColumn(side) {
@@ -1033,15 +978,6 @@ function renderPersonalBar() {
     : `<span class="pers-empty">Sin favoritos: pasá el mouse por un link y marcá la ☆ para verlo acá.</span>`;
 }
 
-function renderBookmarks() {
-  const all = orderedAll();
-  const row = l => `<a href="${esc(safeHref(l.url))}" target="_blank" rel="noopener"><span>${l.fav ? "★ " : ""}${esc(l.emoji || "🔗")} ${esc(l.title)}</span></a>`;
-  const favs = all.filter(l => l.fav), rest = all.filter(l => !l.fav);
-  const list = [favs, rest].filter(g => g.length).map(g => g.map(row).join("")).join("<hr>") || `<div class="dd-empty">(vacío)</div>`;
-  document.getElementById("bm-dd").innerHTML =
-    `<button type="button" onclick="openLinkModal(null,'left','',true)">Agregar favorito</button><button type="button" onclick="exportLinks()">Guardar links (JSON)</button><hr>` + list;
-}
-
 function renderStats() {
   const count = SIDES.map(s => `${SIDE_NAMES[s]} ${linksData.filter(l => sideOf(l) === s).length}`).join(" · ");
   const last = [...linksData].filter(l => l.createdAt).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
@@ -1076,7 +1012,7 @@ function deleteLink(id) {
 function openOverlay(id) { closeMenus(); document.getElementById(id).classList.add("open"); }
 function closeOverlay(id) { document.getElementById(id).classList.remove("open"); if (id === "link-modal") editingId = null; }
 
-function openLinkModal(prefill = null, side = "left", url = "", fav = false) {
+function openLinkModal(prefill = null, side = "left") {
   closeMenus();
   editingId = prefill ? prefill.id : null;
   selEmoji = prefill?.emoji || "🔗";
@@ -1085,8 +1021,8 @@ function openLinkModal(prefill = null, side = "left", url = "", fav = false) {
   document.getElementById("emoji-prev").textContent = selEmoji;
   document.getElementById("emoji-custom").value = "";
   document.getElementById("link-title").value = prefill?.title || "";
-  document.getElementById("link-url").value = prefill?.url || url || "";
-  document.getElementById("link-fav").checked = prefill ? !!prefill.fav : fav;
+  document.getElementById("link-url").value = prefill?.url || "";
+  document.getElementById("link-fav").checked = !!prefill?.fav;
   const s = prefill ? sideOf(prefill) : side;
   document.querySelectorAll('input[name="link-side"]').forEach(r => r.checked = r.value === s);
   document.getElementById("link-err").textContent = "";
@@ -1094,7 +1030,7 @@ function openLinkModal(prefill = null, side = "left", url = "", fav = false) {
   document.getElementById("emoji-grid").innerHTML = EMOJI_LIST.map(e => `<span onclick="pickEmoji('${e}')">${e}</span>`).join("");
   renderColors();
   openOverlay("link-modal");
-  setTimeout(() => document.getElementById("link-title").focus(), 30);
+  document.getElementById("link-title").focus();
 }
 function pickEmoji(e) { selEmoji = e; document.getElementById("emoji-prev").textContent = e; document.getElementById("emoji-custom").value = ""; document.getElementById("emoji-grid").classList.remove("open"); }
 function onCustomEmoji() { const v = document.getElementById("emoji-custom").value.trim(); if (v) { selEmoji = v; document.getElementById("emoji-prev").textContent = v; } }
