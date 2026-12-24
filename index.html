@@ -74,15 +74,9 @@
 
   /* ══════════ VENTANA DEL NAVEGADOR ══════════ */
   #app { position:fixed; inset:0; display:flex; flex-direction:column; background:var(--face); }
-  .menubar { display:flex; gap:0; padding:1px 2px; border-bottom:1px solid var(--shadow); box-shadow:0 1px 0 var(--hi); position:relative; z-index:60; }
-  .menu { position:relative; }
-  .menu > button { background:none; border:1px solid transparent; padding:2px 6px; font-size:12px; cursor:default; }
-  .menu > button u { text-decoration:underline; }
-  .menu.open > button { border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); }
-  .menu > button:hover { border-color:var(--hi) var(--shadow) var(--shadow) var(--hi); }
-  .dd { position:absolute; top:100%; left:0; min-width:200px; background:var(--face); padding:2px; display:none; z-index:80;
+  .dd { position:absolute; top:100%; left:0; min-width:200px; max-height:75vh; overflow-y:auto; background:var(--face); padding:2px; display:none; z-index:80;
     border:1px solid; border-color:var(--lite) var(--dark) var(--dark) var(--lite); box-shadow:inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--shadow), 2px 2px 3px rgba(0,0,0,.3); }
-  .menu.open .dd, .dd.open { display:block; }
+  .dd.open { display:block; }
   .dd button, .dd a { display:flex; justify-content:space-between; gap:20px; width:100%; text-align:left; background:none; border:0; padding:3px 20px 3px 22px; font-size:11px; color:#000; text-decoration:none; cursor:default; white-space:nowrap; }
   .dd button:hover:not(:disabled), .dd a:hover { background:var(--navy); color:#fff; }
   .dd button:disabled { color:var(--shadow); text-shadow:1px 1px 0 var(--hi); }
@@ -99,38 +93,6 @@
   .tbar.collapsed { min-height:8px; }
   .tbar.collapsed .grip { width:60px; padding:1px 2px; flex-direction:column; }
   .tbar.collapsed .grip::before, .tbar.collapsed .grip::after { border:0; border-top:1px solid var(--hi); border-bottom:1px solid var(--shadow); }
-
-  /* barra de navegación con íconos grandes */
-  .navbar .navbtns { flex:1; display:flex; align-items:center; gap:1px; padding:2px 4px; overflow-x:auto; scrollbar-width:none; }
-  .navbar .navbtns::-webkit-scrollbar { display:none; }
-  .nb { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:54px; height:44px; padding:2px 4px;
-    background:none; border:1px solid transparent; cursor:pointer; font-size:12px; flex-shrink:0; }
-  .nb svg { width:24px; height:24px; }
-  .nb:hover:not(:disabled) { border-color:var(--hi) var(--shadow) var(--shadow) var(--hi); }
-  .nb:active:not(:disabled) { border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); }
-  .nb:disabled { color:var(--shadow); text-shadow:1px 1px 0 var(--hi); cursor:default; }
-  .nb:disabled svg { filter:grayscale(1) opacity(.45); }
-  .throbber { width:46px; height:46px; margin:1px 2px; flex-shrink:0; background:#000033; position:relative; overflow:hidden; cursor:pointer; }
-  .throbber .lg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff;
-    font:bold 30px/1 Georgia,"Times New Roman",serif; text-shadow:2px 2px 0 #3333aa; }
-  .throbber .sky { position:absolute; inset:0; background:linear-gradient(#000033,#000066 60%,#1a1a8c); }
-  .throbber .star { position:absolute; width:3px; height:3px; background:#fff; border-radius:50%; opacity:0; }
-  .throbber.busy .star { animation:shoot 1s linear infinite; }
-  .throbber .star:nth-child(2){ top:8px; left:-4px; animation-delay:0s; }
-  .throbber .star:nth-child(3){ top:22px; left:-4px; animation-delay:.33s; }
-  .throbber .star:nth-child(4){ top:34px; left:-4px; animation-delay:.66s; }
-  @keyframes shoot { 0%{ transform:translate(0,0); opacity:1; box-shadow:-6px 0 0 -1px #99f; } 100%{ transform:translate(60px,-18px); opacity:0; } }
-
-  /* barra de ubicación */
-  .locbar .loc { flex:1; display:flex; align-items:center; gap:6px; padding:2px 6px; min-width:0; }
-  .tbtn { display:flex; align-items:center; gap:4px; background:none; border:1px solid transparent; padding:1px 4px; cursor:pointer; font-size:12px; white-space:nowrap; }
-  .tbtn:hover { border-color:var(--hi) var(--shadow) var(--shadow) var(--hi); }
-  .tbtn svg { width:18px; height:18px; }
-  .loc label { font-size:12px; white-space:nowrap; }
-  .loc-field { flex:1; min-width:80px; display:flex; height:21px; background:#fff; border:1px solid; border-color:var(--shadow) var(--hi) var(--hi) var(--shadow); box-shadow:inset 1px 1px 0 var(--dark); }
-  .loc-field input { flex:1; min-width:0; border:0; outline:none; padding:0 4px; font-size:12px; background:transparent; }
-  .loc-field button { width:16px; background:var(--face); border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); font-size:8px; cursor:pointer; }
-  .bm-wrap { position:relative; }
 
   /* barra personal */
   .persbar .pers { flex:1; display:flex; align-items:center; gap:2px; padding:1px 4px; overflow-x:auto; scrollbar-width:none; }
@@ -151,76 +113,61 @@
   .page a:hover { color:#cc0000; }
 
   /* encabezado Netcenter */
-  .nc-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+  .nc-head { display:flex; align-items:center; gap:12px; }
   .nc-brand { display:flex; align-items:center; gap:8px; flex-shrink:0; }
-  .nc-logo { width:46px; height:46px; background:#000033; color:#fff; display:flex; align-items:center; justify-content:center; font:bold 32px/1 Georgia,"Times New Roman",serif; text-shadow:2px 2px 0 #3333aa; }
+  .nc-logo { width:32px; height:32px; background:#000033; color:#fff; display:flex; align-items:center; justify-content:center; font:bold 23px/1 Georgia,"Times New Roman",serif; text-shadow:2px 2px 0 #3333aa; }
   .nc-name { line-height:1.05; }
-  .nc-name span { display:block; font-size:19px; }
-  .nc-name b { display:block; font-size:25px; }
+  .nc-name span { display:block; font-size:13px; }
+  .nc-name b { display:block; font-size:17px; }
   .nc-right { flex:1; min-width:0; }
-  .nc-nav { background:#66cc99; background:var(--teal); padding:2px 8px; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 2px; font-size:15px; }
+  .nc-nav { background:#66cc99; background:var(--teal); padding:2px 8px; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 2px; font-size:13px; }
   .nc-nav a, .nc-nav span { white-space:nowrap; }
   .nc-nav .sep { color:#333; padding:0 6px; }
   .nc-nav .hot { color:var(--red); }
-  .nc-date { color:#990033; font-size:15px; padding:3px 8px 0; }
-  .nc-rule { border:0; border-top:1px solid #999; margin:4px 0 8px; }
-  .youare { font-size:15px; margin-bottom:2px; }
-  .youare a { color:var(--visited); }
-  .titlerow { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
-  .titlerow h1 { font-size:29px; font-weight:normal; font-family:var(--page); }
-  .quick { display:flex; gap:18px; flex-wrap:wrap; }
-  .quick a { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:15px; cursor:pointer; }
-  .quick svg { width:30px; height:28px; }
+  .nc-rule { border:0; border-top:1px solid #999; margin:4px 0; }
+  .titlerow { display:flex; align-items:center; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; margin-bottom:6px; }
+  .titlerow h1 { font-size:18px; font-weight:normal; font-family:var(--page); }
+  .quick { display:flex; gap:4px 14px; flex-wrap:wrap; }
+  .quick a { display:flex; align-items:center; gap:4px; font-size:13px; cursor:pointer; }
+  .quick svg { width:20px; height:19px; }
 
   /* columnas de canales */
   .cols { display:grid; grid-template-columns:minmax(170px, 23%) minmax(0, 1fr) minmax(170px, 23%); gap:8px; align-items:start; }
   .chan { border:1px solid #b9d9d9; margin-bottom:8px; background:#fff; }
-  .chan-h { background:var(--teal); display:flex; align-items:center; gap:6px; padding:3px 4px 3px 6px; font-weight:bold; font-size:15px; min-height:24px; }
+  .chan-h { background:var(--teal); display:flex; align-items:center; gap:6px; padding:2px 4px 2px 6px; font-weight:bold; font-size:13px; min-height:20px; }
   .chan-h .ct { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .chan-h.bare { min-height:22px; }
   .cbtns { display:flex; gap:2px; margin-left:auto; flex-shrink:0; }
   .cbtns button { width:16px; height:14px; padding:0; background:var(--face); border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); cursor:pointer; display:flex; align-items:center; justify-content:center; }
   .cbtns svg { width:10px; height:9px; }
-  .chan-b { padding:8px; font-size:15px; line-height:1.3; }
+  .chan-b { padding:4px 6px; font-size:13px; line-height:1.3; }
   .chan.min .chan-b { display:none; }
-  .chan-sub { background:#d8ecec; }
-  .chan-sub .chan-b { background:#fff; }
-
   /* links dentro de un canal */
-  .lk { display:flex; gap:7px; align-items:flex-start; padding:5px 0; border-bottom:1px dotted #c9dede; position:relative; }
-  .lk:last-child { border-bottom:0; }
-  .lk-ic { font-size:20px; width:26px; text-align:center; flex-shrink:0; line-height:1.1; }
-  .lk-tx { min-width:0; flex:1; }
-  .lk-tx a { font-weight:bold; word-break:break-word; }
-  .lk-u { font-size:12px; color:#555; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .lk-new { color:var(--red); font-size:12px; font-weight:bold; margin-right:3px; }
-  .lk-ctl { display:none; gap:1px; position:absolute; right:0; top:3px; background:#fff; padding-left:2px; }
-  .lk:hover .lk-ctl, .lk:focus-within .lk-ctl { display:flex; }
-  .lk-ctl button { width:18px; height:17px; padding:0; font-size:9px; background:var(--face); cursor:pointer; border:1px solid; border-color:var(--hi) var(--dark) var(--dark) var(--hi); }
-  .lk-ctl button:disabled { color:var(--shadow); }
-  .lk-sw { width:9px; height:9px; border:1px solid #333; display:inline-block; margin-right:4px; vertical-align:middle; }
-  .lk-empty { font-size:13px; color:#555; font-style:italic; }
+  .lk { display:flex; gap:5px; align-items:center; padding:2px 0 2px 5px; margin-bottom:1px; border-left:3px solid; position:relative; min-width:0; }
+  .lk-ic { font-size:13px; width:17px; text-align:center; flex-shrink:0; line-height:1.2; }
+  .lk > a { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lk-new { color:var(--red); font-size:10px; flex-shrink:0; }
+  .lk-ctl { display:flex; gap:1px; margin-left:auto; flex-shrink:0; }
+  .lk-ctl button { width:17px; height:16px; padding:0; font-size:11px; line-height:1; background:none; border:1px solid transparent; color:#777; cursor:pointer; opacity:0; }
+  .lk-ctl button.on { color:#c98a00; opacity:1; }
+  .lk:hover .lk-ctl button, .lk-ctl button:focus-visible { opacity:1; background:var(--face); border-color:var(--hi) var(--dark) var(--dark) var(--hi); }
+  @media (hover:none) { .lk-ctl button { opacity:1; } }
+  #links-center { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap:0 12px; }
+  #links-center .lk-empty { grid-column:1 / -1; }
+  #lk-menu { position:fixed; min-width:150px; }
+  .lk-empty { font-size:12px; color:#555; font-style:italic; }
 
   /* búsqueda */
-  .srch { display:grid; grid-template-columns:1fr auto; gap:8px 14px; align-items:center; margin:8px 4px 10px; }
-  .srch .w-in { width:100%; max-width:260px; height:24px; font-size:14px; }
-  .srch-links { display:grid; grid-template-columns:repeat(3, auto); justify-content:start; gap:1px 26px; padding:0 4px; }
+  .srch { display:flex; gap:6px; align-items:center; margin:2px 0 4px; }
+  .srch .w-in { flex:1; min-width:0; height:23px; font-size:14px; }
+  .srch-links { display:flex; flex-wrap:wrap; gap:1px 16px; }
   .srch-links a { white-space:nowrap; }
-  .cats { text-align:center; letter-spacing:.45em; font-size:12px; background:#ffffcc; margin:10px -8px -8px; padding:5px; color:#333; }
 
-  /* panel de control y calendario */
+  /* panel de control */
   .tools { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px 14px; }
   .tools a { cursor:pointer; }
-  .stats { margin-top:8px; font-size:13px; color:#333; }
+  .stats { margin-top:4px; font-size:12px; color:#333; }
   .stats b { color:#000; }
-  .cal { width:100%; border-collapse:collapse; font-size:13px; text-align:center; }
-  .cal th { background:#d8ecec; font-weight:bold; padding:2px; }
-  .cal td { padding:3px 2px; border:1px solid #e0eeee; }
-  .cal td.today { background:#000080; color:#fff; font-weight:bold; }
-  .cal td.out { color:#bbb; }
-  .cal-h { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-weight:bold; }
-  .cal-h button { background:none; border:0; color:var(--link); cursor:pointer; font-size:14px; padding:0 6px; }
-  .foot { margin-top:16px; border-top:1px solid #999; padding-top:6px; font-size:12px; color:#555; text-align:center; }
+  .foot { margin-top:8px; border-top:1px solid #999; padding-top:6px; font-size:12px; color:#555; text-align:center; }
 
   /* barra de estado */
   .statusbar { display:flex; gap:2px; padding:2px 2px 2px; height:24px; flex-shrink:0; }
@@ -229,8 +176,8 @@
   .sb.text { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; display:block; line-height:18px; }
   .sb.prog { width:110px; padding:2px; }
   .sb.prog div { height:100%; width:0; background:var(--navy); transition:width .2s; }
-  .sb.comp { gap:6px; }
-  .sb .grip2 { width:8px; height:18px; border-left:1px solid var(--hi); border-right:1px solid var(--shadow); }
+  .sb.clock { white-space:nowrap; flex-shrink:0; }
+  button.sb { background:var(--face); cursor:pointer; white-space:nowrap; flex-shrink:0; }
 
   /* ── ventanas modales (Win9x) ── */
   .overlay { position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; padding:12px; background:rgba(0,0,0,.08); }
@@ -249,6 +196,7 @@
   .colors span.sel { outline:2px solid #000; outline-offset:1px; }
   .radios { display:flex; gap:16px; }
   .radios label { display:flex; gap:4px; align-items:center; }
+  .hint { font-size:11px; color:#333; line-height:1.4; }
   .err-line { color:var(--red); min-height:14px; margin-top:2px; }
   .about { display:flex; gap:12px; align-items:flex-start; line-height:1.5; font-size:12px; }
 
@@ -257,15 +205,12 @@
     .nc-head { flex-direction:column; }
     .nc-right { width:100%; }
     .page { font-size:14px; }
-    .throbber { display:none; }
-    .loc label, .tbtn .hide-sm { display:none; }
-    .sb.comp, .sb.prog { display:none; }
-    .srch-links { grid-template-columns:repeat(2, auto); }
+    .sb.prog { display:none; }
   }
   @media print {
     body { overflow:visible; background:#fff; }
     #app { position:static; }
-    .titlebar, .menubar, .bars, .statusbar { display:none; }
+    .bars, .statusbar { display:none; }
     .viewport { overflow:visible; }
   }
 </style>
@@ -275,20 +220,6 @@
 <!-- ═════════ ÍCONOS (SVG reutilizables) ═════════ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe07f"/><stop offset="1" stop-color="#138a13"/></linearGradient>
-    <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#1f3fa8"/></linearGradient>
-    <symbol id="i-back" viewBox="0 0 24 24"><path d="M2 12 11 4v5h10v6H11v5z" fill="url(#gGreen)" stroke="#063" stroke-width="1"/></symbol>
-    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M22 12 13 4v5H3v6h10v5z" fill="url(#gGreen)" stroke="#063" stroke-width="1"/></symbol>
-    <symbol id="i-reload" viewBox="0 0 24 24"><rect x="3" y="4" width="15" height="17" fill="#fff" stroke="#333"/><path d="M6 8h9M6 11h9M6 14h6" stroke="#88a"/><path d="M20 3a7 7 0 1 1-9 1" fill="none" stroke="url(#gBlue)" stroke-width="3"/><path d="m8 1 4 4-5 2z" fill="#1f3fa8"/></symbol>
-    <symbol id="i-home" viewBox="0 0 24 24"><path d="M2 12 12 3l10 9" fill="none" stroke="#7a1010" stroke-width="2.5"/><path d="M5 11v10h14V11l-7-6z" fill="#f2e2b0" stroke="#6b4a1a"/><rect x="10" y="14" width="4" height="7" fill="#7a4a1a"/><rect x="15" y="4" width="3" height="5" fill="#8a2a1a"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6" fill="#d8f0ff" stroke="#235" stroke-width="2"/><path d="m13.5 13.5 7 7" stroke="#8a5a1a" stroke-width="3.5" stroke-linecap="round"/><path d="M6 7a3 3 0 0 1 3-3" stroke="#fff" stroke-width="1.5" fill="none"/></symbol>
-    <symbol id="i-my" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" fill="#dfe7f7" stroke="#334"/><rect x="5" y="8" width="14" height="10" fill="#1f3fa8"/><text x="12" y="16" font-size="7" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">My</text><path d="M8 6 12 2l4 4" fill="none" stroke="#334"/></symbol>
-    <symbol id="i-print" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="8" fill="#fff" stroke="#333"/><rect x="2" y="9" width="20" height="9" rx="1" fill="#b8b8b8" stroke="#333"/><rect x="6" y="15" width="12" height="7" fill="#fff" stroke="#333"/><circle cx="18" cy="12" r="1" fill="#0c0"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="#777" stroke-width="2.5"/><rect x="4" y="11" width="16" height="11" rx="1" fill="#e6b422" stroke="#7a5a00"/><circle cx="12" cy="16" r="1.8" fill="#5a3a00"/></symbol>
-    <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" fill="#2b3f8f" stroke="#112"/><rect x="7" y="3" width="10" height="7" fill="#ddd"/><rect x="13" y="4" width="2" height="5" fill="#2b3f8f"/><rect x="6" y="13" width="12" height="8" fill="#fff"/></symbol>
-    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#d42020" stroke="#600"/><text x="12" y="15" font-size="6.5" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">STOP</text></symbol>
-    <symbol id="i-bookmark" viewBox="0 0 24 24"><rect x="4" y="5" width="15" height="16" fill="#fff" stroke="#333"/><path d="M8 2h8v10l-4-3-4 3z" fill="#2b5fd8" stroke="#123"/></symbol>
-    <symbol id="i-related" viewBox="0 0 24 24"><circle cx="11" cy="12" r="8" fill="#6ab0ff" stroke="#135"/><path d="M4 10h14M5 15h12M11 4c-4 5-4 11 0 16M11 4c4 5 4 11 0 16" stroke="#135" fill="none" stroke-width=".8"/><rect x="14" y="2" width="9" height="7" fill="#fff" stroke="#333"/></symbol>
     <symbol id="i-page" viewBox="0 0 14 16"><path d="M1 1h8l4 4v10H1z" fill="#fff" stroke="#333"/><path d="M9 1v4h4" fill="#ddd" stroke="#333"/><path d="M3 8h7M3 10h7M3 12h5" stroke="#66a"/></symbol>
     <symbol id="i-channels" viewBox="0 0 30 28"><rect x="3" y="7" width="20" height="16" fill="#fff" stroke="#333"/><path d="M6 11h14M6 14h14M6 17h10" stroke="#669"/><circle cx="22" cy="8" r="6" fill="#ffd400" stroke="#7a5a00"/><path d="M22 4v8M18 8h8" stroke="#7a3a00" stroke-width="2"/></symbol>
     <symbol id="i-prefs" viewBox="0 0 30 28"><rect x="3" y="3" width="22" height="20" fill="#fff" stroke="#333"/><rect x="3" y="3" width="22" height="4" fill="#1f3fa8"/><path d="M7 11h6M7 15h6M7 19h6" stroke="#333"/><rect x="16" y="10" width="6" height="3" fill="#ccc" stroke="#333"/><rect x="16" y="14" width="6" height="3" fill="#ccc" stroke="#333"/><path d="m19 21 6 5" stroke="#8a5a1a" stroke-width="2.5"/></symbol>
@@ -349,94 +280,8 @@
 
 <!-- ═════════ PANTALLA 2 · EL NAVEGADOR ═════════ -->
 <div id="app" class="hidden">
-  <div class="titlebar">
-    <svg class="t-ic" viewBox="0 0 14 14"><rect width="14" height="14" fill="#000033"/><text x="7" y="11.5" font-size="12" font-family="Georgia" font-weight="bold" fill="#fff" text-anchor="middle">A</text></svg>
-    <span class="t-tx" id="win-title">Mi alldashboards - usuario - Navigator</span>
-    <div class="tb-btns"><button type="button" title="Minimizar">_</button><button type="button" title="Maximizar">□</button><button type="button" title="Cerrar (desconectar)" onclick="doLogout()">✕</button></div>
-  </div>
-
-  <!-- MENÚ -->
-  <nav class="menubar" id="menubar">
-    <div class="menu"><button type="button"><u>A</u>rchivo</button>
-      <div class="dd">
-        <button type="button" onclick="openLinkModal()">Nuevo link... <span class="kb">Ctrl+N</span></button>
-        <button type="button" onclick="pickImport()">Importar links (JSON)...</button>
-        <button type="button" onclick="exportLinks()">Guardar links como... <span class="kb">Ctrl+S</span></button>
-        <hr>
-        <button type="button" onclick="window.print()">Imprimir... <span class="kb">Ctrl+P</span></button>
-        <hr>
-        <button type="button" onclick="doLogout()">Desconectar y salir</button>
-      </div>
-    </div>
-    <div class="menu"><button type="button"><u>E</u>dición</button>
-      <div class="dd">
-        <button type="button" onclick="openLinkModal(null,'left')">Agregar link a la izquierda</button>
-        <button type="button" onclick="openLinkModal(null,'right')">Agregar link a la derecha</button>
-        <hr>
-        <button type="button" onclick="focusSearch()">Buscar en la Web <span class="kb">Ctrl+F</span></button>
-      </div>
-    </div>
-    <div class="menu"><button type="button"><u>V</u>er</button>
-      <div class="dd">
-        <button type="button" onclick="toggleBar('navbar')">Barra de navegación</button>
-        <button type="button" onclick="toggleBar('locbar')">Barra de ubicación</button>
-        <button type="button" onclick="toggleBar('persbar')">Barra personal</button>
-        <hr>
-        <button type="button" onclick="reloadPage()">Recargar <span class="kb">Ctrl+R</span></button>
-        <button type="button" onclick="expandAll()">Expandir todos los canales</button>
-      </div>
-    </div>
-    <div class="menu"><button type="button"><u>I</u>r</button>
-      <div class="dd">
-        <button type="button" onclick="history.back()">Atrás</button>
-        <button type="button" onclick="history.forward()">Adelante</button>
-        <button type="button" onclick="goHome()">Inicio</button>
-      </div>
-    </div>
-    <div class="menu"><button type="button"><u>C</u>ommunicator</button>
-      <div class="dd" id="dd-comm"></div>
-    </div>
-    <div class="menu"><button type="button">Ay<u>u</u>da</button>
-      <div class="dd">
-        <button type="button" onclick="openOverlay('about-modal')">Acerca de alldashboards Navigator</button>
-      </div>
-    </div>
-  </nav>
-
   <div class="bars">
-    <!-- BARRA DE NAVEGACIÓN -->
-    <div class="tbar navbar" id="navbar">
-      <div class="grip" onclick="toggleBar('navbar')" title="Ocultar/mostrar barra"></div>
-      <div class="navbtns">
-        <button class="nb" type="button" onclick="history.back()" title="Atrás"><svg><use href="#i-back"/></svg>Atrás</button>
-        <button class="nb" type="button" disabled title="Adelante"><svg><use href="#i-fwd"/></svg>Adelante</button>
-        <button class="nb" type="button" onclick="reloadPage()" title="Recargar"><svg><use href="#i-reload"/></svg>Recargar</button>
-        <button class="nb" type="button" onclick="goHome()" title="Inicio"><svg><use href="#i-home"/></svg>Inicio</button>
-        <button class="nb" type="button" onclick="focusSearch()" title="Buscar en la Web"><svg><use href="#i-search"/></svg>Buscar</button>
-        <button class="nb" type="button" onclick="openLinkModal()" title="Agregar un link"><svg><use href="#i-my"/></svg>Agregar</button>
-        <button class="nb" type="button" onclick="window.print()" title="Imprimir"><svg><use href="#i-print"/></svg>Imprimir</button>
-        <button class="nb" type="button" onclick="openOverlay('sec-modal')" title="Información de seguridad"><svg><use href="#i-lock"/></svg>Seguridad</button>
-        <button class="nb" type="button" onclick="exportLinks()" title="Guardar links (JSON)"><svg><use href="#i-disk"/></svg>Guardar</button>
-        <button class="nb" type="button" id="btn-stop" onclick="stopLoading()" disabled title="Detener"><svg><use href="#i-stop"/></svg>Detener</button>
-      </div>
-      <div class="throbber" id="throbber" onclick="goHome()" title="Ir al inicio"><div class="sky"></div><span class="star"></span><span class="star"></span><span class="star"></span><div class="lg">A</div></div>
-    </div>
-
-    <!-- BARRA DE UBICACIÓN -->
-    <div class="tbar locbar" id="locbar">
-      <div class="grip" onclick="toggleBar('locbar')" title="Ocultar/mostrar barra"></div>
-      <div class="loc">
-        <div class="bm-wrap">
-          <button class="tbtn" type="button" id="bm-btn" onclick="toggleBookmarks(event)"><svg><use href="#i-bookmark"/></svg><span class="hide-sm">Marcadores</span> ▾</button>
-          <div class="dd" id="bm-dd"></div>
-        </div>
-        <label for="loc-input">Dirección:</label>
-        <div class="loc-field"><input id="loc-input" type="text" spellcheck="false" /><button type="button" title="Ir" onclick="goLocation()">▼</button></div>
-        <button class="tbtn" type="button" onclick="addFromLocation()" title="Guardar la dirección escrita como link"><svg><use href="#i-related"/></svg><span class="hide-sm">Guardar dirección</span></button>
-      </div>
-    </div>
-
-    <!-- BARRA PERSONAL -->
+    <!-- BARRA PERSONAL: links favoritos -->
     <div class="tbar persbar" id="persbar">
       <div class="grip" onclick="toggleBar('persbar')" title="Ocultar/mostrar barra"></div>
       <div class="pers" id="pers"></div>
@@ -456,16 +301,14 @@
             <a href="#" onclick="pickImport();return false;">Importar</a><span class="sep">|</span>
             <a href="#" class="hot" onclick="openLinkModal();return false;">Agregar link</a>
           </div>
-          <div class="nc-date" id="nc-date">—</div>
         </div>
       </div>
       <hr class="nc-rule">
-      <div class="youare">Usted está en: <a href="#" onclick="goHome();return false;">Inicio</a> &gt; Mi alldashboards - <span class="js-user">usuario</span></div>
       <div class="titlerow">
         <h1>Mi alldashboards - <span class="js-user">usuario</span></h1>
         <div class="quick">
-          <a onclick="openLinkModal()"><svg><use href="#i-channels"/></svg>Agregar canales</a>
-          <a onclick="openOverlay('sec-modal')"><svg><use href="#i-prefs"/></svg>Preferencias</a>
+          <a onclick="openLinkModal(null,'center')"><svg><use href="#i-channels"/></svg>Agregar link</a>
+          <a onclick="openPrefs()"><svg><use href="#i-prefs"/></svg>Preferencias</a>
           <a onclick="openOverlay('about-modal')"><svg><use href="#i-help"/></svg>Ayuda</a>
           <a onclick="doLogout()"><svg><use href="#i-signout"/></svg>Desconectar</a>
         </div>
@@ -481,42 +324,36 @@
               <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
             <div class="chan-b" id="links-left"></div>
           </section>
-          <section class="chan" data-chan="cal">
-            <div class="chan-h"><span class="ct">Calendario</span><span class="cbtns">
-              <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
-              <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
-            <div class="chan-b" id="cal"></div>
-          </section>
         </div>
 
         <!-- CENTRO -->
         <div>
-          <section class="chan chan-sub" data-chan="search-wrap">
-            <div class="chan-h bare"><span class="ct"></span><span class="cbtns">
+          <section class="chan" data-chan="search">
+            <div class="chan-h"><span class="ct">Buscar en la Web</span><span class="cbtns">
               <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
               <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
-            <div class="chan-b" style="padding:8px">
-              <section class="chan" data-chan="search" style="margin:0">
-                <div class="chan-h"><span class="ct">Buscar en la Web</span><span class="cbtns">
-                  <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
-                  <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
-                <div class="chan-b">
-                  <form class="srch" onsubmit="doSearch('google');return false;">
-                    <input class="w-in" id="search-q" type="text" aria-label="Texto a buscar" />
-                    <button class="w-btn" type="submit">Buscar</button>
-                  </form>
-                  <div class="srch-links">
-                    <a href="#" onclick="doSearch('google');return false;">Google</a>
-                    <a href="#" onclick="doSearch('ddg');return false;">DuckDuckGo</a>
-                    <a href="#" onclick="doSearch('wiki');return false;">Wikipedia</a>
-                    <a href="#" onclick="doSearch('maps');return false;">Mapas</a>
-                    <a href="#" onclick="doSearch('rae');return false;">Diccionario RAE</a>
-                    <a href="#" onclick="doSearch('yt');return false;">Videos</a>
-                  </div>
-                  <div class="cats">B U S C A D O R E S</div>
-                </div>
-              </section>
+            <div class="chan-b">
+              <form class="srch" onsubmit="doSearch('google');return false;">
+                <input class="w-in" id="search-q" type="text" aria-label="Texto a buscar" />
+                <button class="w-btn" type="submit">Buscar</button>
+              </form>
+              <div class="srch-links">
+                <a href="#" onclick="doSearch('google');return false;">Google</a>
+                <a href="#" onclick="doSearch('ddg');return false;">DuckDuckGo</a>
+                <a href="#" onclick="doSearch('wiki');return false;">Wikipedia</a>
+                <a href="#" onclick="doSearch('maps');return false;">Mapas</a>
+                <a href="#" onclick="doSearch('rae');return false;">Diccionario RAE</a>
+                <a href="#" onclick="doSearch('yt');return false;">Videos</a>
+              </div>
             </div>
+          </section>
+
+          <section class="chan" data-chan="center">
+            <div class="chan-h"><span class="ct">Mis links</span><span class="cbtns">
+              <button type="button" title="Agregar link aquí" onclick="openLinkModal(null,'center')"><svg><use href="#i-edit"/></svg></button>
+              <button type="button" title="Minimizar" onclick="toggleChan(this)"><svg><use href="#i-min"/></svg></button>
+              <button type="button" title="Cerrar" onclick="toggleChan(this)"><svg><use href="#i-x"/></svg></button></span></div>
+            <div class="chan-b" id="links-center"></div>
           </section>
 
           <section class="chan" data-chan="tools">
@@ -526,6 +363,7 @@
             <div class="chan-b">
               <div class="tools">
                 <a onclick="openLinkModal(null,'left')">+ Agregar a la izquierda</a>
+                <a onclick="openLinkModal(null,'center')">+ Agregar al centro</a>
                 <a onclick="openLinkModal(null,'right')">+ Agregar a la derecha</a>
                 <a onclick="exportLinks()">Guardar links (JSON)</a>
                 <a onclick="pickImport()">Importar links (JSON)</a>
@@ -558,7 +396,8 @@
     <div class="sb" title="En línea"><svg><use href="#i-plug"/></svg></div>
     <div class="sb text" id="status-text">Documento: Listo</div>
     <div class="sb prog sunken"><div id="sb-prog"></div></div>
-    <div class="sb comp"><span>📡</span><span>✉</span><span>💬</span><span>📝</span><span class="grip2"></span></div>
+    <button class="sb" type="button" id="wx" onclick="weatherClick()">📍 Clima</button>
+    <div class="sb clock" id="clock">—</div>
   </div>
 </div>
 
@@ -579,10 +418,12 @@
       <div class="field"><label for="link-url">Dirección (URL):</label><input class="w-in" id="link-url" type="text" placeholder="https://..." /></div>
       <div class="field"><span>Ubicación en la página:</span>
         <div class="radios">
-          <label><input type="radio" name="link-side" value="left" checked /> Columna izquierda</label>
-          <label><input type="radio" name="link-side" value="right" /> Columna derecha</label>
+          <label><input type="radio" name="link-side" value="left" checked /> Izquierda</label>
+          <label><input type="radio" name="link-side" value="center" /> Centro</label>
+          <label><input type="radio" name="link-side" value="right" /> Derecha</label>
         </div>
       </div>
+      <div class="field"><label><input type="checkbox" id="link-fav" /> ★ Favorito: mostrar también en el encabezado</label></div>
       <div class="field"><span>Color:</span><div class="colors" id="colors"></div></div>
       <div class="err-line" id="link-err"></div>
       <div class="dlg-foot">
@@ -593,15 +434,29 @@
   </div>
 </div>
 
-<div class="overlay" id="sec-modal" onclick="if(event.target===this)closeOverlay('sec-modal')">
-  <div class="dlg" role="dialog" aria-labelledby="sec-modal-t">
-    <div class="titlebar"><span class="t-tx" id="sec-modal-t">Información de seguridad</span><div class="tb-btns"><button type="button" onclick="closeOverlay('sec-modal')">✕</button></div></div>
+<div class="overlay" id="prefs-modal" onclick="if(event.target===this)closeOverlay('prefs-modal')">
+  <div class="dlg" role="dialog" aria-labelledby="prefs-modal-t">
+    <div class="titlebar"><span class="t-tx" id="prefs-modal-t">Preferencias</span><div class="tb-btns"><button type="button" onclick="closeOverlay('prefs-modal')">✕</button></div></div>
     <div class="dlg-body">
-      <div class="about"><svg width="40" height="40"><use href="#i-lock"/></svg>
-        <div>Esta página guarda los links <b>solo en este navegador</b> (almacenamiento local). Si borrás los datos del sitio se pierden, así que conviene usar <b>Archivo › Guardar links como...</b> de vez en cuando.<br><br>
-        El usuario y la contraseña sirven para que la pantalla no quede a la vista de cualquiera. No es una protección fuerte, porque viven dentro del propio archivo.</div>
-      </div>
-      <div class="dlg-foot"><button class="w-btn default" type="button" onclick="closeOverlay('sec-modal')">Aceptar</button></div>
+      <form class="grp" style="margin-top:6px" onsubmit="saveCredentials();return false;"><span>Usuario y contraseña</span>
+        <div class="frm" style="grid-template-columns:130px 1fr">
+          <label for="cred-cur">Contraseña actual:</label><input class="w-in" id="cred-cur" type="password" autocomplete="current-password" />
+          <label for="cred-user">Usuario nuevo:</label><input class="w-in" id="cred-user" type="text" maxlength="40" autocomplete="username" />
+          <label for="cred-new">Contraseña nueva:</label><input class="w-in" id="cred-new" type="password" autocomplete="new-password" placeholder="vacía = no cambiarla" />
+          <label for="cred-rep">Repetir contraseña:</label><input class="w-in" id="cred-rep" type="password" autocomplete="new-password" />
+        </div>
+        <div class="err-line" id="cred-err" role="alert"></div>
+        <p class="hint">El cambio vale solo para este navegador: repetilo en cada notebook. Si olvidás la contraseña no se puede recuperar, así que guardá una copia de tus links con <b>Guardar links (JSON)</b>. El acceso evita miradas casuales, no es una protección fuerte.</p>
+        <div class="dlg-foot" style="margin-top:8px"><button class="w-btn" type="submit">Cambiar acceso</button></div>
+      </form>
+      <form class="grp" onsubmit="saveCity();return false;"><span>Clima</span>
+        <div class="frm" style="grid-template-columns:130px 1fr">
+          <label for="wx-city">Ciudad:</label><input class="w-in" id="wx-city" type="text" maxlength="60" placeholder="vacía = usar mi ubicación" />
+        </div>
+        <div class="err-line" id="wx-err" role="alert"></div>
+        <div class="dlg-foot" style="margin-top:4px"><button class="w-btn" type="submit">Guardar ciudad</button></div>
+      </form>
+      <div class="dlg-foot"><button class="w-btn default" type="button" onclick="closeOverlay('prefs-modal')">Cerrar</button></div>
     </div>
   </div>
 </div>
@@ -613,21 +468,70 @@
       <div class="about"><div class="nc-logo" style="flex-shrink:0">A</div>
         <div><b>alldashboards Navigator 4.7</b><br>Panel personal de links con aspecto de navegador de 1999.<br><br>
         • Pasá el mouse por un link para ver su dirección abajo, en la barra de estado.<br>
-        • Las rayitas de la izquierda de cada barra la ocultan o la muestran.<br>
+        • Las rayitas a la izquierda de los favoritos ocultan o muestran esa barra.<br>
         • Los botoncitos de cada canal permiten agregar, minimizar o cerrar.<br>
-        • Al pasar el mouse sobre un link aparecen ▲▼ para ordenarlo, ◀▶ para cambiarlo de columna, ✎ y ✕.<br>
-        • En la barra Dirección podés escribir una web y pulsar Enter para abrirla.</div>
+        • Al pasar el mouse sobre un link aparecen ★, para sumarlo al encabezado, y ⋮, para moverlo, editarlo o eliminarlo.<br>
+        • Abajo a la derecha están el clima, la fecha y la hora. Con un clic en el clima se actualiza.<br>
+        • En Preferencias se cambian el usuario, la contraseña y la ciudad del clima.</div>
       </div>
       <div class="dlg-foot"><button class="w-btn default" type="button" onclick="closeOverlay('about-modal')">Aceptar</button></div>
     </div>
   </div>
 </div>
 
+<div class="dd" id="lk-menu"></div>
+
 <script>
 /* ═══════════════ ACCESO ═══════════════ */
 const VALID_USERS = ["ususario", "usuario"];
 const VALID_PASS  = "1234";
+const CRED_KEY = "adbn_cred"; // {user, salt, hash}: reemplaza al acceso por defecto en este navegador
 let currentUser = "usuario";
+
+function loadCred() {
+  try { const c = JSON.parse(localStorage.getItem(CRED_KEY) || "null"); return c && c.user && c.salt && c.hash ? c : null; }
+  catch (e) { return null; }
+}
+async function hashPass(pass, salt) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(salt), iterations: 200000 }, key, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function passOk(pass) {
+  const c = loadCred();
+  return c ? await hashPass(pass, c.salt) === c.hash : pass === VALID_PASS;
+}
+function userOk(user) {
+  const c = loadCred();
+  return c ? user.toLowerCase() === c.user.toLowerCase() : VALID_USERS.includes(user.toLowerCase());
+}
+
+function openPrefs() {
+  ["cred-cur","cred-new","cred-rep"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("cred-user").value = currentUser;
+  document.getElementById("cred-err").textContent = "";
+  document.getElementById("wx-err").textContent = "";
+  document.getElementById("wx-city").value = loadPlace()?.city || "";
+  openOverlay("prefs-modal");
+}
+async function saveCredentials() {
+  const val = id => document.getElementById(id).value;
+  const err = document.getElementById("cred-err");
+  const user = val("cred-user").trim(), cur = val("cred-cur"), nueva = val("cred-new");
+  if (!window.crypto?.subtle) { err.textContent = "Este navegador no permite cambiarla desde una página sin https."; return; }
+  if (!await passOk(cur)) { err.textContent = "La contraseña actual no es correcta."; return; }
+  if (!user) { err.textContent = "El usuario es obligatorio."; return; }
+  if (nueva !== val("cred-rep")) { err.textContent = "Las contraseñas nuevas no coinciden."; return; }
+  const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const hash = await hashPass(nueva || cur, salt);
+  try { localStorage.setItem(CRED_KEY, JSON.stringify({ user, salt, hash })); }
+  catch (e) { err.textContent = "El navegador no dejó guardar el cambio."; return; }
+  currentUser = user;
+  showUser();
+  closeOverlay("prefs-modal");
+  alert("Listo: el acceso quedó cambiado en este navegador.");
+}
 
 function resetLogin() {
   document.getElementById("login-user").value = "";
@@ -636,15 +540,15 @@ function resetLogin() {
   document.getElementById("login-user").focus();
 }
 
-function doLogin() {
+async function doLogin() {
   const u = document.getElementById("login-user").value.trim();
   const p = document.getElementById("login-pass").value;
-  if (!VALID_USERS.includes(u.toLowerCase()) || p !== VALID_PASS) {
+  if (!userOk(u) || !await passOk(p)) {
     document.getElementById("login-error").classList.add("show");
     beep();
     return;
   }
-  currentUser = u;
+  currentUser = loadCred()?.user || u;
   document.getElementById("login-error").classList.remove("show");
   startDial(document.getElementById("opt-sound").checked);
 }
@@ -816,24 +720,23 @@ function finishDial(skipped) {
 }
 
 /* ═══════════════ NAVEGADOR ═══════════════ */
-const HOME_URL = () => "http://my.alldashboards.com/" + encodeURIComponent(currentUser);
-
+function showUser() {
+  document.querySelectorAll(".js-user").forEach(el => el.textContent = currentUser);
+}
 function enterApp() {
   document.getElementById("login-screen").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
-  document.querySelectorAll(".js-user").forEach(el => el.textContent = currentUser);
-  document.getElementById("win-title").textContent = `Mi alldashboards - ${currentUser} - Navigator`;
-  document.getElementById("loc-input").value = HOME_URL();
+  showUser();
   loadLinks();
   restoreUI();
   renderAll();
-  renderCalendar();
+  startWeather();
   simulateLoad();
 }
 
 function doLogout() {
   closeMenus();
-  ["link-modal","sec-modal","about-modal"].forEach(closeOverlay);
+  ["link-modal","prefs-modal","about-modal"].forEach(closeOverlay);
   document.getElementById("app").classList.add("hidden");
   document.getElementById("login-screen").classList.remove("hidden");
   document.getElementById("dlg-dial").classList.add("hidden");
@@ -841,13 +744,13 @@ function doLogout() {
   resetLogin();
 }
 
-/* barra de estado + throbber */
-let loadTimer = null;
+/* barra de estado */
+let loadTimer = null, loading = false;
 function setStatus(t) { document.getElementById("status-text").textContent = t; }
 function simulateLoad() {
-  const thr = document.getElementById("throbber"), prog = document.getElementById("sb-prog"), stop = document.getElementById("btn-stop");
+  const prog = document.getElementById("sb-prog");
   clearInterval(loadTimer);
-  thr.classList.add("busy"); stop.disabled = false;
+  loading = true;
   let p = 0;
   const msgs = ["Buscando servidor my.alldashboards.com...", "Conectando con el servidor...", "Esperando respuesta...", "Transfiriendo datos desde my.alldashboards.com..."];
   loadTimer = setInterval(() => {
@@ -859,13 +762,11 @@ function simulateLoad() {
 }
 function stopLoading() {
   clearInterval(loadTimer);
-  document.getElementById("throbber").classList.remove("busy");
-  document.getElementById("btn-stop").disabled = true;
+  loading = false;
   document.getElementById("sb-prog").style.width = "0";
   setStatus("Documento: Listo");
 }
-function reloadPage() { closeMenus(); renderAll(); renderCalendar(); simulateLoad(); }
-function goHome() { closeMenus(); document.getElementById("viewport").scrollTo({ top: 0, behavior: "smooth" }); document.getElementById("loc-input").value = HOME_URL(); simulateLoad(); }
+function reloadPage() { closeMenus(); renderAll(); startWeather(); simulateLoad(); }
 function focusSearch() { closeMenus(); const q = document.getElementById("search-q"); q.scrollIntoView({ block: "center" }); q.focus(); }
 
 /* barras plegables */
@@ -880,10 +781,9 @@ function toggleChan(btn) {
   btn.closest(".chan").classList.toggle("min");
   saveUI();
 }
-function expandAll() { closeMenus(); document.querySelectorAll(".chan.min").forEach(c => c.classList.remove("min")); saveUI(); }
 function saveUI() {
   const ui = {
-    bars: ["navbar","locbar","persbar"].filter(id => document.getElementById(id).classList.contains("collapsed")),
+    bars: ["persbar"].filter(id => document.getElementById(id).classList.contains("collapsed")),
     chans: [...document.querySelectorAll(".chan.min")].map(c => c.dataset.chan),
   };
   try { localStorage.setItem("adbn_ui", JSON.stringify(ui)); } catch (e) {}
@@ -896,51 +796,10 @@ function restoreUI() {
   (ui.chans || []).forEach(c => document.querySelector(`.chan[data-chan="${c}"]`)?.classList.add("min"));
 }
 
-/* menús */
-function closeMenus() {
-  document.querySelectorAll(".menu.open").forEach(m => m.classList.remove("open"));
-  document.getElementById("bm-dd").classList.remove("open");
-}
-document.getElementById("menubar").addEventListener("click", e => {
-  const top = e.target.closest(".menu > button");
-  if (top) {
-    const m = top.parentElement, was = m.classList.contains("open");
-    closeMenus();
-    if (!was) m.classList.add("open");
-    e.stopPropagation();
-    return;
-  }
-  if (e.target.closest(".dd button, .dd a")) setTimeout(closeMenus, 0);
-});
-document.getElementById("menubar").addEventListener("mouseover", e => {
-  const top = e.target.closest(".menu > button");
-  if (top && document.querySelector(".menu.open") && !top.parentElement.classList.contains("open")) {
-    closeMenus(); top.parentElement.classList.add("open");
-  }
-});
-document.addEventListener("click", e => { if (!e.target.closest(".menu") && !e.target.closest(".bm-wrap")) closeMenus(); });
-
-function toggleBookmarks(e) {
-  e.stopPropagation();
-  const dd = document.getElementById("bm-dd"), was = dd.classList.contains("open");
-  closeMenus();
-  if (!was) dd.classList.add("open");
-}
-
-/* barra Dirección */
-function normUrl(u) { u = u.trim(); if (!u) return ""; return /^[a-z]+:\/\//i.test(u) ? u : "https://" + u; }
-function goLocation() {
-  const v = document.getElementById("loc-input").value.trim();
-  if (!v || v === HOME_URL()) { goHome(); return; }
-  if (!/[.:]/.test(v) || /\s/.test(v)) { document.getElementById("search-q").value = v; doSearch("google"); return; }
-  window.open(normUrl(v), "_blank", "noopener");
-}
-document.getElementById("loc-input").addEventListener("keydown", e => { if (e.key === "Enter") goLocation(); });
-function addFromLocation() {
-  const v = document.getElementById("loc-input").value.trim();
-  const url = v && v !== HOME_URL() ? normUrl(v) : "";
-  openLinkModal(null, "left", url);
-}
+/* menús desplegables */
+function closeMenus() { document.querySelectorAll(".dd.open").forEach(d => d.classList.remove("open")); }
+document.addEventListener("click", closeMenus);
+document.getElementById("viewport").addEventListener("scroll", closeMenus);
 
 /* búsqueda */
 const ENGINES = {
@@ -965,40 +824,83 @@ document.addEventListener("mouseover", e => {
 });
 document.addEventListener("mouseout", e => {
   const a = e.target.closest("a[href]");
-  if (a && !document.getElementById("throbber").classList.contains("busy")) setStatus("Documento: Listo");
+  if (a && !loading) setStatus("Documento: Listo");
 });
 
 /* fecha y reloj */
 const DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 function tickDate() {
-  const d = new Date();
-  const hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, "0");
-  document.getElementById("nc-date").textContent = `${DIAS[d.getDay()]} - ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()} - ${hh}:${mm} hs`;
+  const d = new Date(), el = document.getElementById("clock");
+  const p2 = n => String(n).padStart(2, "0");
+  el.textContent = `${DIAS[d.getDay()].slice(0, 3)} ${p2(d.getDate())}/${p2(d.getMonth() + 1)} · ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  el.title = `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
   document.getElementById("yr").textContent = d.getFullYear();
 }
-tickDate(); setInterval(tickDate, 20000);
+tickDate(); setInterval(tickDate, 5000);
 
-/* calendario mensual */
-let calOffset = 0;
-function renderCalendar() {
-  const now = new Date();
-  const base = new Date(now.getFullYear(), now.getMonth() + calOffset, 1);
-  const y = base.getFullYear(), m = base.getMonth();
-  const startDow = (base.getDay() + 6) % 7; // semana empieza el lunes
-  const days = new Date(y, m + 1, 0).getDate();
-  let html = `<div class="cal-h"><button type="button" onclick="calOffset--;renderCalendar()" title="Mes anterior">◀</button><span>${MESES[m][0].toUpperCase() + MESES[m].slice(1)} ${y}</span><button type="button" onclick="calOffset++;renderCalendar()" title="Mes siguiente">▶</button></div>`;
-  html += `<table class="cal"><tr>${["L","M","M","J","V","S","D"].map(d => `<th>${d}</th>`).join("")}</tr><tr>`;
-  let cell = 0;
-  for (let i = 0; i < startDow; i++, cell++) html += `<td class="out"></td>`;
-  for (let d = 1; d <= days; d++, cell++) {
-    if (cell && cell % 7 === 0) html += "</tr><tr>";
-    const today = calOffset === 0 && d === now.getDate();
-    html += `<td class="${today ? "today" : ""}">${d}</td>`;
-  }
-  while (cell % 7) { html += `<td class="out"></td>`; cell++; }
-  html += "</tr></table>";
-  document.getElementById("cal").innerHTML = html;
+/* clima (Open-Meteo, sin clave). Guarda {lat, lon, city?} en este navegador */
+const PLACE_KEY = "adbn_place";
+const WX = [[0,"☀️","Despejado"],[2,"🌤️","Algo nublado"],[3,"☁️","Nublado"],[48,"🌫️","Niebla"],[57,"🌦️","Llovizna"],[67,"🌧️","Lluvia"],[77,"❄️","Nieve"],[82,"🌧️","Chaparrones"],[86,"❄️","Nevadas"],[99,"⛈️","Tormenta"]];
+let wxTimer = null, wxSeq = 0;
+function loadPlace() {
+  try { const p = JSON.parse(localStorage.getItem(PLACE_KEY) || "null"); return p && isFinite(p.lat) && isFinite(p.lon) ? p : null; }
+  catch (e) { return null; }
+}
+function savePlace(p) { try { p ? localStorage.setItem(PLACE_KEY, JSON.stringify(p)) : localStorage.removeItem(PLACE_KEY); } catch (e) {} }
+function showWx(text, title) { const el = document.getElementById("wx"); el.textContent = text; el.title = title; }
+
+async function fetchWeather(place) {
+  const seq = ++wxSeq;
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day&timezone=auto`);
+    if (!r.ok) throw new Error();
+    const c = (await r.json()).current;
+    if (seq !== wxSeq) return;
+    const [, icon, desc] = WX.find(w => c.weather_code <= w[0]) || [0, "🌡️", ""];
+    showWx(`${!c.is_day && c.weather_code <= 2 ? "🌙" : icon} ${Math.round(c.temperature_2m)}°`,
+      `${place.city || "Tu ubicación"}: ${desc}, sensación ${Math.round(c.apparent_temperature)}°, humedad ${c.relative_humidity_2m}%. Clic para actualizar.`);
+  } catch (e) { if (seq === wxSeq) showWx("🌡️ s/d", "No se pudo consultar el clima. Clic para reintentar."); }
+}
+/* pide la ubicación al navegador; si no la da, queda la última conocida */
+function locate() {
+  const fail = () => { if (!loadPlace()) showWx("📍 Clima", "No se pudo obtener tu ubicación. Clic para elegir la ciudad en Preferencias."); };
+  if (!navigator.geolocation) { fail(); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    if (loadPlace()?.city) return; // mientras tanto se eligió una ciudad a mano
+    const place = { lat: +pos.coords.latitude.toFixed(2), lon: +pos.coords.longitude.toFixed(2) };
+    savePlace(place); fetchWeather(place);
+  }, fail, { timeout: 15000, maximumAge: 30 * 60000 });
+}
+async function startWeather() {
+  clearInterval(wxTimer);
+  wxTimer = setInterval(() => { const p = loadPlace(); if (p) fetchWeather(p); }, 30 * 60000);
+  const place = loadPlace();
+  if (place) fetchWeather(place);
+  if (place?.city) return;
+  // con una ubicación ya guardada solo se vuelve a pedir si no hace falta preguntar
+  let granted = false;
+  try { granted = (await navigator.permissions.query({ name: "geolocation" })).state === "granted"; } catch (e) {}
+  if (!place || granted) locate();
+}
+function weatherClick() {
+  const place = loadPlace();
+  if (!place) { openPrefs(); document.getElementById("wx-city").focus(); return; }
+  fetchWeather(place);
+  if (!place.city) locate();
+}
+async function saveCity() {
+  const name = document.getElementById("wx-city").value.trim(), err = document.getElementById("wx-err");
+  err.textContent = "";
+  if (!name) { savePlace(null); wxSeq++; showWx("📍 Clima", "Buscando tu ubicación..."); closeOverlay("prefs-modal"); startWeather(); return; }
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=${encodeURIComponent(name)}`);
+    if (!r.ok) throw new Error();
+    const g = (await r.json()).results?.[0];
+    if (!g) { err.textContent = "No encontré esa ciudad. Probá solo con el nombre, sin provincia."; return; }
+    const place = { lat: g.latitude, lon: g.longitude, city: [g.name, g.admin1, g.country].filter(Boolean).join(", ") };
+    savePlace(place); fetchWeather(place); closeOverlay("prefs-modal");
+  } catch (e) { err.textContent = "No se pudo buscar la ciudad. Revisá la conexión."; }
 }
 
 /* ═══════════════ LINKS (mismo formato que alldashboards) ═══════════════ */
@@ -1012,19 +914,21 @@ function loadLinks() {
   if (!Array.isArray(linksData)) linksData = [];
 }
 function saveLinks() { try { localStorage.setItem(LS_KEY, JSON.stringify(linksData)); } catch (e) {} }
-const sideOf = l => l.side === "right" ? "right" : "left";
+const SIDES = ["left", "center", "right"];
+const SIDE_NAMES = { left: "izquierda", center: "centro", right: "derecha" };
+const sideOf = l => SIDES.includes(l.side) ? l.side : "left";
 function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 function safeHref(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
 function hostOf(u) { try { return new URL(u).host.replace(/^www\./, ""); } catch (e) { return u; } }
 function isNew(l) { return l.createdAt && Date.now() - Date.parse(l.createdAt) < 7 * 864e5; }
 
 function renderAll() {
-  renderColumn("left"); renderColumn("right");
-  renderPersonalBar(); renderBookmarks(); renderStats();
+  SIDES.forEach(renderColumn);
+  renderPersonalBar(); renderStats();
 }
 
 function renderColumn(side) {
-  const box = document.getElementById(side === "right" ? "links-right" : "links-left");
+  const box = document.getElementById("links-" + side);
   const items = linksData.filter(l => sideOf(l) === side);
   if (!items.length) {
     box.innerHTML = `<div class="lk-empty">${!linksData.length && side === "left"
@@ -1032,50 +936,53 @@ function renderColumn(side) {
       : `Sin links en esta columna. <a href="#" onclick="openLinkModal(null,'${side}');return false;">Agregar uno</a>.`}</div>`;
     return;
   }
-  box.innerHTML = items.map((l, i) => `
-    <div class="lk">
+  box.innerHTML = items.map(l => `
+    <div class="lk" style="border-left-color:${esc(l.color || "#2563EB")}">
       <span class="lk-ic">${esc(l.emoji || "🔗")}</span>
-      <div class="lk-tx">
-        ${isNew(l) ? `<span class="lk-new">¡Nuevo!</span>` : ""}<a href="${esc(safeHref(l.url))}" target="_blank" rel="noopener">${esc(l.title)}</a>
-        <div class="lk-u"><span class="lk-sw" style="background:${esc(l.color || "#2563EB")}"></span>${esc(hostOf(l.url))}</div>
-      </div>
+      <a href="${esc(safeHref(l.url))}" target="_blank" rel="noopener" title="${esc(l.title)} (${esc(hostOf(l.url))})">${esc(l.title)}</a>
+      ${isNew(l) ? `<span class="lk-new">¡Nuevo!</span>` : ""}
       <span class="lk-ctl">
-        <button type="button" title="Subir" ${i === 0 ? "disabled" : ""} onclick="moveLink('${esc(l.id)}','up')">▲</button>
-        <button type="button" title="Bajar" ${i === items.length - 1 ? "disabled" : ""} onclick="moveLink('${esc(l.id)}','down')">▼</button>
-        <button type="button" title="${side === "right" ? "Pasar a la izquierda" : "Pasar a la derecha"}" onclick="switchSide('${esc(l.id)}')">${side === "right" ? "◀" : "▶"}</button>
-        <button type="button" title="Editar" onclick="editLink('${esc(l.id)}')">✎</button>
-        <button type="button" title="Eliminar" onclick="deleteLink('${esc(l.id)}')">✕</button>
+        <button type="button" class="${l.fav ? "on" : ""}" aria-pressed="${!!l.fav}" title="${l.fav ? "Quitar de favoritos" : "Agregar a favoritos (encabezado)"}" onclick="toggleFav('${esc(l.id)}')">${l.fav ? "★" : "☆"}</button>
+        <button type="button" title="Mover, editar o eliminar" onclick="openLinkMenu(event,'${esc(l.id)}')">⋮</button>
       </span>
     </div>`).join("");
 }
 
-function orderedAll() { return [...linksData.filter(l => sideOf(l) === "left"), ...linksData.filter(l => sideOf(l) === "right")]; }
+function toggleFav(id) {
+  const l = linksData.find(x => x.id === id); if (!l) return;
+  l.fav = !l.fav; saveLinks(); renderAll();
+}
+function openLinkMenu(e, id) {
+  e.stopPropagation(); closeMenus();
+  const l = linksData.find(x => x.id === id); if (!l) return;
+  const items = linksData.filter(x => sideOf(x) === sideOf(l)), i = items.indexOf(l), q = esc(id);
+  const menu = document.getElementById("lk-menu");
+  menu.innerHTML =
+    `<button type="button" ${i === 0 ? "disabled" : ""} onclick="moveLink('${q}','up')">▲ Subir</button>
+     <button type="button" ${i === items.length - 1 ? "disabled" : ""} onclick="moveLink('${q}','down')">▼ Bajar</button><hr>` +
+    SIDES.filter(s => s !== sideOf(l)).map(s => `<button type="button" onclick="setSide('${q}','${s}')">Pasar ${s === "center" ? "al" : "a la"} ${SIDE_NAMES[s]}</button>`).join("") +
+    `<hr><button type="button" onclick="editLink('${q}')">✎ Editar...</button><button type="button" onclick="deleteLink('${q}')">✕ Eliminar</button>`;
+  menu.classList.add("open");
+  const b = e.currentTarget.getBoundingClientRect();
+  menu.style.left = Math.max(2, Math.min(b.left, innerWidth - menu.offsetWidth - 4)) + "px";
+  menu.style.top = Math.max(2, Math.min(b.bottom, innerHeight - menu.offsetHeight - 4)) + "px";
+}
+
+function orderedAll() { return SIDES.flatMap(s => linksData.filter(l => sideOf(l) === s)); }
 
 function renderPersonalBar() {
   const box = document.getElementById("pers");
-  const items = orderedAll().slice(0, 10);
+  const items = orderedAll().filter(l => l.fav);
   box.innerHTML = items.length
     ? items.map(l => `<a href="${esc(safeHref(l.url))}" target="_blank" rel="noopener" title="${esc(l.title)}"><svg class="pg"><use href="#i-page"/></svg>${esc(l.title.length > 22 ? l.title.slice(0, 21) + "…" : l.title)}</a>`).join("")
-      + (linksData.length > 10 ? `<button type="button" onclick="toggleBookmarks(event)">» más</button>` : "")
-    : `<span class="pers-empty">Barra personal vacía: los links que agregues aparecen acá.</span>`;
-}
-
-function renderBookmarks() {
-  const all = orderedAll();
-  const list = all.length
-    ? all.map(l => `<a href="${esc(safeHref(l.url))}" target="_blank" rel="noopener"><span>${esc(l.emoji || "🔗")} ${esc(l.title)}</span></a>`).join("")
-    : `<div class="dd-empty">(vacío)</div>`;
-  document.getElementById("bm-dd").innerHTML =
-    `<button type="button" onclick="openLinkModal()">Agregar marcador</button><button type="button" onclick="exportLinks()">Guardar marcadores...</button><hr>` + list;
-  document.getElementById("dd-comm").innerHTML =
-    `<button type="button" onclick="openLinkModal()">Agregar marcador</button><hr>` + list;
+    : `<span class="pers-empty">Sin favoritos: pasá el mouse por un link y marcá la ☆ para verlo acá.</span>`;
 }
 
 function renderStats() {
-  const L = linksData.filter(l => sideOf(l) === "left").length, R = linksData.length - L;
+  const count = SIDES.map(s => `${SIDE_NAMES[s]} ${linksData.filter(l => sideOf(l) === s).length}`).join(" · ");
   const last = [...linksData].filter(l => l.createdAt).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
   document.getElementById("stats").innerHTML =
-    `Links guardados: <b>${linksData.length}</b> (izquierda ${L} · derecha ${R})` +
+    `Links guardados: <b>${linksData.length}</b> (${count}) · favoritos <b>${linksData.filter(l => l.fav).length}</b>` +
     (last ? `<br>Último agregado: <b>${esc(last.title)}</b>, el ${new Date(last.createdAt).toLocaleDateString("es-AR")}` : "");
 }
 
@@ -1088,10 +995,10 @@ function moveLink(id, dir) {
   [linksData[pos[p]], linksData[pos[q]]] = [linksData[pos[q]], linksData[pos[p]]];
   saveLinks(); renderAll();
 }
-function switchSide(id) {
+function setSide(id, side) {
   const i = linksData.findIndex(l => l.id === id); if (i < 0) return;
   const [l] = linksData.splice(i, 1);
-  l.side = sideOf(l) === "right" ? "left" : "right";
+  l.side = side;
   linksData.push(l); saveLinks(); renderAll();
 }
 function editLink(id) { const l = linksData.find(x => x.id === id); if (l) openLinkModal(l); }
@@ -1105,7 +1012,7 @@ function deleteLink(id) {
 function openOverlay(id) { closeMenus(); document.getElementById(id).classList.add("open"); }
 function closeOverlay(id) { document.getElementById(id).classList.remove("open"); if (id === "link-modal") editingId = null; }
 
-function openLinkModal(prefill = null, side = "left", url = "") {
+function openLinkModal(prefill = null, side = "left") {
   closeMenus();
   editingId = prefill ? prefill.id : null;
   selEmoji = prefill?.emoji || "🔗";
@@ -1114,7 +1021,8 @@ function openLinkModal(prefill = null, side = "left", url = "") {
   document.getElementById("emoji-prev").textContent = selEmoji;
   document.getElementById("emoji-custom").value = "";
   document.getElementById("link-title").value = prefill?.title || "";
-  document.getElementById("link-url").value = prefill?.url || url || "";
+  document.getElementById("link-url").value = prefill?.url || "";
+  document.getElementById("link-fav").checked = !!prefill?.fav;
   const s = prefill ? sideOf(prefill) : side;
   document.querySelectorAll('input[name="link-side"]').forEach(r => r.checked = r.value === s);
   document.getElementById("link-err").textContent = "";
@@ -1122,7 +1030,7 @@ function openLinkModal(prefill = null, side = "left", url = "") {
   document.getElementById("emoji-grid").innerHTML = EMOJI_LIST.map(e => `<span onclick="pickEmoji('${e}')">${e}</span>`).join("");
   renderColors();
   openOverlay("link-modal");
-  setTimeout(() => document.getElementById("link-title").focus(), 30);
+  document.getElementById("link-title").focus();
 }
 function pickEmoji(e) { selEmoji = e; document.getElementById("emoji-prev").textContent = e; document.getElementById("emoji-custom").value = ""; document.getElementById("emoji-grid").classList.remove("open"); }
 function onCustomEmoji() { const v = document.getElementById("emoji-custom").value.trim(); if (v) { selEmoji = v; document.getElementById("emoji-prev").textContent = v; } }
@@ -1136,15 +1044,16 @@ function saveLink() {
   if (!title) { err.textContent = "El título es obligatorio."; return; }
   if (!url) { err.textContent = "La dirección es obligatoria."; return; }
   if (!/^https?:\/\//i.test(url)) url = "https://" + url.replace(/^[a-z]+:\/\//i, "");
-  const side = document.querySelector('input[name="link-side"]:checked')?.value === "right" ? "right" : "left";
+  const side = document.querySelector('input[name="link-side"]:checked')?.value || "left";
+  const fav = document.getElementById("link-fav").checked;
   if (editingId) {
     const i = linksData.findIndex(l => l.id === editingId);
     if (i > -1) {
-      const upd = { ...linksData[i], title, url, side, emoji: selEmoji, color: selColor };
+      const upd = { ...linksData[i], title, url, side, fav, emoji: selEmoji, color: selColor };
       if (sideOf(linksData[i]) !== side) { linksData.splice(i, 1); linksData.push(upd); } else linksData[i] = upd;
     }
   } else {
-    linksData.push({ id: "lnk_" + Date.now(), title, url, side, emoji: selEmoji, color: selColor, createdAt: new Date().toISOString() });
+    linksData.push({ id: "lnk_" + Date.now(), title, url, side, fav, emoji: selEmoji, color: selColor, createdAt: new Date().toISOString() });
   }
   saveLinks(); renderAll(); closeOverlay("link-modal");
 }
@@ -1171,9 +1080,15 @@ function importLinks(e) {
       if (!Array.isArray(arr)) throw new Error();
       const have = new Set(linksData.map(l => l.id));
       const nuevos = arr.filter(l => l && l.id && l.title && l.url && !have.has(l.id));
+      // links que ya están, pero en el archivo tienen otro título, columna, favorito, etc.
+      const campos = l => JSON.stringify([l.title, l.url, sideOf(l), !!l.fav, l.emoji || "", l.color || ""]);
+      const delArchivo = new Map(arr.filter(l => l && l.id && l.title && l.url).map(l => [l.id, l]));
+      const distintos = linksData.filter(l => delArchivo.has(l.id) && campos(l) !== campos(delArchivo.get(l.id)));
+      const actualizar = distintos.length > 0 && confirm(`${distintos.length} link(s) que ya tenés están distintos en el archivo (título, columna, favorito...).\n\nAceptar: dejarlos como en el archivo.\nCancelar: conservar los de este navegador.`);
+      if (actualizar) linksData = linksData.map(l => distintos.includes(l) ? { ...l, ...delArchivo.get(l.id), fav: !!delArchivo.get(l.id).fav } : l);
       linksData = [...linksData, ...nuevos];
       saveLinks(); renderAll(); simulateLoad();
-      alert(`Importación terminada: ${nuevos.length} link(s) agregado(s).`);
+      alert(`Importación terminada: ${nuevos.length} link(s) agregado(s)${actualizar ? `, ${distintos.length} actualizado(s)` : ""}.`);
     } catch (err) { alert("El archivo no tiene un formato válido."); }
     e.target.value = "";
   };
@@ -1188,7 +1103,7 @@ document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !document.getElementById("dlg-dial").classList.contains("hidden")) cancelDial();
     return;
   }
-  if (e.key === "Escape") { closeMenus(); ["link-modal","sec-modal","about-modal"].forEach(closeOverlay); }
+  if (e.key === "Escape") { closeMenus(); ["link-modal","prefs-modal","about-modal"].forEach(closeOverlay); }
   if (e.ctrlKey && !e.shiftKey && !e.altKey) {
     const k = e.key.toLowerCase();
     if (k === "n") { e.preventDefault(); openLinkModal(); }
